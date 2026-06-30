@@ -48,9 +48,22 @@ class GenerateMorningBriefUseCase @Inject constructor(
         return response.getOrNull()?.let {
             MorningBrief(text = it.resultText, tierUsed = it.tierUsed)
         } ?: MorningBrief(
-            text = "Couldn't generate a brief right now.",
+            text = generateFallbackBrief(sessions, yesterday),
             tierUsed = Tier.LOCAL
         )
+    }
+
+    private fun generateFallbackBrief(sessions: List<Session>, date: LocalDate): String {
+        val totalMinutes = sessions.sumOf { it.duration.toMinutes() }
+        val vibeCounts = sessions.groupingBy { it.vibeType }.eachCount()
+        val topVibe = vibeCounts.maxByOrNull { it.value }?.key?.displayName ?: "mixed"
+        val avgScore = sessions.mapNotNull { it.productivityScore?.score }
+            .takeIf { it.isNotEmpty() }
+            ?.average()
+            ?.toInt()
+
+        val scoreText = if (avgScore != null) " with an average productivity score of $avgScore/100" else ""
+        return "Yesterday ($date), you completed ${sessions.size} session(s) totaling $totalMinutes minutes of focus. Your primary vibe was $topVibe$scoreText. Keep up the great work today!"
     }
 
     private fun buildPrompt(sessions: List<Session>, date: LocalDate): String {
