@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Vibe Coding</string>
+    <string name="nav_tracker">Tracker</string>
+    <string name="nav_journal">Journal</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_goals">Goals</string>
+</resources>

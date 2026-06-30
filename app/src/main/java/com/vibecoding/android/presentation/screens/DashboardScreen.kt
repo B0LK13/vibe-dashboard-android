@@ -1,0 +1,364 @@
+package com.vibecoding.android.presentation.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.vibecoding.android.domain.model.Insight
+import com.vibecoding.android.domain.model.InsightType
+import com.vibecoding.android.domain.model.Mood
+import com.vibecoding.android.domain.model.ProductivityScore
+import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.VibeType
+import com.vibecoding.android.presentation.components.ActivityHeatmap
+import com.vibecoding.android.data.ai.router.Tier
+import com.vibecoding.android.presentation.components.GlassCard
+import com.vibecoding.android.presentation.components.InsightCard
+import com.vibecoding.android.presentation.components.ProductivitySummaryRow
+import com.vibecoding.android.presentation.components.VibeMoodChart
+import com.vibecoding.android.presentation.theme.NeonPurple
+import com.vibecoding.android.presentation.theme.VibeCodingTheme
+import com.vibecoding.android.presentation.theme.color
+import com.vibecoding.android.presentation.viewmodel.DashboardUiState
+import com.vibecoding.android.presentation.viewmodel.DashboardViewModel
+import com.vibecoding.android.presentation.viewmodel.HeatmapDay
+import com.vibecoding.android.presentation.viewmodel.MorningBriefState
+import com.vibecoding.android.presentation.viewmodel.ProductivitySummary
+import com.vibecoding.android.presentation.viewmodel.VibeMoodPoint
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+
+@Composable
+fun DashboardScreen(
+    viewModel: DashboardViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    DashboardScreenContent(
+        uiState = uiState,
+        onInsightClick = { viewModel.markInsightAsRead(it) },
+        onRegenerateBrief = { viewModel.regenerateMorningBrief() }
+    )
+}
+
+@Composable
+private fun DashboardScreenContent(
+    uiState: DashboardUiState,
+    onInsightClick: (Insight) -> Unit = {},
+    onRegenerateBrief: () -> Unit = {}
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 24.dp, bottom = 100.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Statistics",
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Text(
+            text = "Your vibe coding analytics and insights.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
+        )
+
+        MorningBriefSection(
+            state = uiState.morningBrief,
+            onRegenerate = onRegenerateBrief
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        if (uiState.isLoading) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 48.dp)
+            )
+            return
+        }
+
+        uiState.errorMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 48.dp)
+            )
+            return
+        }
+
+        ProductivitySummaryRow(
+            totalSessions = uiState.productivitySummary.totalSessions,
+            totalDuration = uiState.productivitySummary.totalDuration,
+            averageScore = uiState.productivitySummary.averageScore
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        ActivityHeatmap(
+            data = uiState.heatmapData,
+            modifier = Modifier.fillMaxWidth(),
+            accentColor = NeonPurple
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        VibeMoodChart(
+            data = uiState.vibeMoodData,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        BestPerformersSection(summary = uiState.productivitySummary)
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        InsightsSection(
+            insights = uiState.insights,
+            unreadCount = uiState.unreadInsightsCount,
+            onInsightClick = onInsightClick
+        )
+    }
+}
+
+@Composable
+private fun MorningBriefSection(
+    state: MorningBriefState,
+    onRegenerate: () -> Unit
+) {
+    GlassCard(glowColor = MaterialTheme.colorScheme.primary) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Morning Brief",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                TierBadge(tier = state.tierUsed)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (state.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else {
+                Text(
+                    text = state.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            SuggestionChip(
+                onClick = onRegenerate,
+                label = { Text("Regenerate") },
+                modifier = Modifier.align(Alignment.End)
+            )
+        }
+    }
+}
+
+@Composable
+private fun TierBadge(tier: Tier) {
+    val (label, color) = when (tier) {
+        Tier.NANO -> "On-device" to MaterialTheme.colorScheme.primary
+        Tier.CLOUD -> "Cloud" to MaterialTheme.colorScheme.tertiary
+        Tier.LOCAL -> "Local" to MaterialTheme.colorScheme.secondary
+    }
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium,
+        color = color,
+        modifier = Modifier.padding(start = 8.dp)
+    )
+}
+
+@Composable
+private fun BestPerformersSection(summary: ProductivitySummary) {
+    GlassCard(glowColor = NeonPurple) {
+        Column {
+            Text(
+                text = "Best Performers",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Top Vibe",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = summary.bestVibe?.displayName ?: "—",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = summary.bestVibe?.color ?: MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Best Day",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = summary.bestDay ?: "—",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InsightsSection(
+    insights: List<Insight>,
+    unreadCount: Int,
+    onInsightClick: (Insight) -> Unit
+) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Insights",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (unreadCount > 0) {
+                Text(
+                    text = "$unreadCount new",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        if (insights.isEmpty()) {
+            Text(
+                text = "Complete more sessions to unlock AI-generated insights.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                insights.forEach { insight ->
+                    InsightCard(
+                        insight = insight,
+                        onClick = { onInsightClick(insight) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun DashboardScreenPreview() {
+    VibeCodingTheme {
+        DashboardScreenContent(
+            uiState = DashboardUiState(
+                isLoading = false,
+                heatmapData = (0..89).map { dayOffset ->
+                    val intensity = when {
+                        dayOffset % 7 == 0 -> 0.9f
+                        dayOffset % 5 == 0 -> 0.5f
+                        dayOffset % 3 == 0 -> 0.25f
+                        else -> 0f
+                    }
+                    HeatmapDay(
+                        date = LocalDate.now().minusDays(dayOffset.toLong()),
+                        totalMinutes = (intensity * 120).toInt(),
+                        intensity = intensity
+                    )
+                }.reversed(),
+                vibeMoodData = listOf(
+                    VibeMoodPoint(VibeType.DEEP_WORK, Mood.FOCUSED, 5, 75f),
+                    VibeMoodPoint(VibeType.AI_PROMPTING, Mood.FLOW_STATE, 4, 60f),
+                    VibeMoodPoint(VibeType.DEBUGGING, Mood.FRUSTRATED, 3, 25f),
+                    VibeMoodPoint(VibeType.BRAINSTORMING, Mood.HIGH_ENERGY, 2, 40f)
+                ),
+                productivitySummary = ProductivitySummary(
+                    totalSessions = 24,
+                    totalDuration = Duration.ofHours(18).plusMinutes(45),
+                    averageScore = 78,
+                    bestVibe = VibeType.DEEP_WORK,
+                    bestDay = "Tuesday"
+                ),
+                insights = listOf(
+                    Insight(
+                        title = "Peak Coding Day",
+                        description = "You log the most vibe coding time on Tuesday (avg 92 min).",
+                        type = InsightType.PRODUCTIVITY
+                    ),
+                    Insight(
+                        title = "Your Power Vibe",
+                        description = "Deep Work sessions score highest for you (avg 84/100).",
+                        type = InsightType.VIBE,
+                        relatedVibe = VibeType.DEEP_WORK
+                    )
+                ),
+                unreadInsightsCount = 2,
+                morningBrief = MorningBriefState(
+                    isLoading = false,
+                    text = "Yesterday you logged 3 sessions for a total of 2h 14m. Your top vibe was Deep Work.",
+                    tierUsed = Tier.NANO
+                )
+            )
+        )
+    }
+}
