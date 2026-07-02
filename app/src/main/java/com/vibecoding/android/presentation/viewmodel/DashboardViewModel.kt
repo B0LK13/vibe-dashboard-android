@@ -7,6 +7,7 @@ import com.vibecoding.android.domain.model.Insight
 import com.vibecoding.android.domain.model.Mood
 import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetrySummary
 import com.vibecoding.android.domain.model.VibeType
 import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.domain.repository.InsightRepository
@@ -31,11 +32,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
@@ -104,7 +105,7 @@ data class DashboardUiState(
         byStatus = emptyMap(),
         completionPercentage = 0f
     ),
-    val telemetrySummary: com.vibecoding.android.domain.model.TelemetrySummary? = null,
+    val telemetrySummary: TelemetrySummary? = null,
     val errorMessage: String? = null
 )
 
@@ -155,7 +156,7 @@ class DashboardViewModel @Inject constructor(
             val objectiveSummary = values[5] as ObjectiveSummary
             val weeklyTrends = getWeeklyTrendsUseCase(sessions)
             runCatching {
-                refreshDashboard(
+                buildDashboardState(
                     sessions,
                     projects,
                     unreadCount,
@@ -172,7 +173,10 @@ class DashboardViewModel @Inject constructor(
                     )
                 }
         }
-            .onEach { state -> _uiState.value = state }
+            .onEach { state ->
+                _uiState.value = state
+                refreshDashboard()
+            }
             .launchIn(viewModelScope)
 
         viewModelScope.launch {
@@ -251,7 +255,18 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    private suspend fun refreshDashboard(
+    fun refreshDashboard() {
+        viewModelScope.launch {
+            val telemetrySummary = try {
+                getTelemetrySummaryUseCase.forDate()
+            } catch (_: Exception) {
+                null
+            }
+            _uiState.update { it.copy(telemetrySummary = telemetrySummary) }
+        }
+    }
+
+    private suspend fun buildDashboardState(
         sessions: List<Session>,
         projects: List<Project>,
         unreadCount: Int,
@@ -265,15 +280,6 @@ class DashboardViewModel @Inject constructor(
         val vibeMood = computeVibeMoodData(endedSessions)
         val summary = computeProductivitySummary(endedSessions)
         val insights = insightRepository.getUnreadInsightsStream(5).first()
-
-        viewModelScope.launch {
-            val telemetrySummary = try {
-                getTelemetrySummaryUseCase.forDate()
-            } catch (_: Exception) {
-                null
-            }
-            _uiState.update { it.copy(telemetrySummary = telemetrySummary) }
-        }
 
         return _uiState.value.copy(
             isLoading = false,
