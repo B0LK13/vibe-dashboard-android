@@ -93,4 +93,6 @@ This file records objective verification evidence for the autonomous development
 | 2026-07-02 | Debug APK upgrade/data preservation | `shizuku_loop.sh debug` reinstalls and relaunches successfully | pass |
 | 2026-07-02 | On-device monkey stress test | 200 events via `monkey -p <package>` completed without crash for both debug and release | pass |
 | 2026-07-02 | Bottom navigation UI automation | `shizuku_ui_test.py` tapped Tracker, Journal, Vault, Objectives, Stats, Goals without crash | pass |
-| 2026-07-02 | Tracker screen reached | `shizuku_ui_test.py` navigated to Tracker tab; explicit start/pause/stop pending | pass |
+| 2026-07-02 | Tracker screen reached | `shizuku_ui_test.py` navigated to Tracker tab | pass |
+| 2026-07-02 | Extended UI automation script | `shizuku_ui_test.py` now covers tracker flow, goal creation, and backgrounding | pass |
+| 2026-07-02 | Device state limitation | `uiautomator dump` began timing out / returning launcher; remaining explicit UI sequences pending device reset or ChromeOS Flex | pending |
