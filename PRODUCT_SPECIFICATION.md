@@ -53,7 +53,13 @@ A private, offline-first, visually polished Android dashboard that helps develop
 9. **Widget**
    - Home-screen focus widget showing current session state or snapshot.
 
-10. **Theming & UX**
+10. **Live Development Telemetry (opt-in, local-first)**
+    - Optional host-side agent watches Git repositories on the developer machine.
+    - Ingests commits, branch changes, and file/LOC statistics via explicit ADB broadcasts.
+    - Updates Statistics, Goals, Objectives, Morning Brief, and Knowledge Vault automatically.
+    - Telemetry is disabled by default and can be toggled per source.
+
+11. **Theming & UX**
     - Cyber-Zen OLED true-black theme.
     - Neon purple/blue/mint accents.
     - Glassmorphism cards.
@@ -64,6 +70,7 @@ A private, offline-first, visually polished Android dashboard that helps develop
 
 - WearOS module release (the `wear/` module exists but is not part of the MVP).
 - Cloud sync activation (stubs exist but are disabled).
+- Host-side Gradle/ADB/AI telemetry collectors (Git collector is in scope; others are future iterations).
 - Team/enterprise features.
 - Advanced AI coaching beyond local insights.
 - In-app purchases or subscriptions.
@@ -93,6 +100,8 @@ A private, offline-first, visually polished Android dashboard that helps develop
 
 - No telemetry by default.
 - No network calls for core features.
-- All session/goal/insight data stored in app-private Room database.
+- Live telemetry is opt-in, local-only, and source-controllable.
+- Telemetry events never include secrets, tokens, full diffs, or sensitive paths.
+- All session/goal/insight/telemetry data stored in app-private Room database.
 - Cloud sync is stubbed and disabled for MVP.
 - Export is user-initiated and writes to device storage.

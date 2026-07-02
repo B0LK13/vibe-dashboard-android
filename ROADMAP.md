@@ -46,6 +46,19 @@
 
 **Exit gate:** Signed APK installs; data preserves on upgrade; release checklist complete; `EVIDENCE_LOG.md` contains device QA record.
 
+## Phase E — Live Development Telemetry (IN PROGRESS)
+
+- [ ] Telemetry data layer: `TelemetryEvent` model, Room entity/DAO, migration 11→12, repository, DI.
+- [ ] Telemetry ingestion: explicit broadcast receiver + WorkManager worker.
+- [ ] Host-side Git collector: `scripts/telemetry-bridge/bridge.py` detects commits and sends envelopes.
+- [ ] Stats integration: dashboard shows commits today, files changed, LOC from telemetry.
+- [ ] Goal auto-progress: daily commit goal advances from Git events.
+- [ ] Telemetry settings screen: opt-in toggles, source config, repo path.
+- [ ] Tests: unit tests for aggregates/processing, migration test, broadcast instrumentation test, host-agent dry-run test.
+- [ ] Update `PRODUCT_SPECIFICATION.md`, `RELEASE_NOTES.md`, and `MVP_GAP_ANALYSIS.md`.
+
+**Exit gate:** `./gradlew test` and `./gradlew lint` pass; debug APK builds; host agent dry-run emits valid events; dashboard shows real Git data when agent is running.
+
 ## Stop Condition
 
 Do not stop until:

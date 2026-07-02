@@ -22,6 +22,18 @@
 | GAP-011 | Release build verification | Signed release APK builds, launches, and does not crash | D | done |
 | GAP-012 | Automated verification scripts | `auto_verify.sh` and `pixel_dev_loop.sh` exist and run successfully | D | done; `shizuku_loop.sh` added |
 
+## Phase E — Live Development Telemetry (NEW)
+
+| ID | Gap | Acceptance Criteria | Phase | Status |
+|----|-----|---------------------|-------|--------|
+| GAP-020 | Telemetry data layer | `TelemetryEvent` domain model, Room entity/DAO, migration 11→12, repository, DI, migration test | E | open |
+| GAP-021 | Telemetry ingestion | Explicit broadcast receiver + WorkManager worker persist events from host agent | E | open |
+| GAP-022 | Git host agent | `scripts/telemetry-bridge/bridge.py` detects commits and sends valid envelopes | E | open |
+| GAP-023 | Stats from telemetry | Dashboard shows commits today, files changed, and LOC from telemetry | E | open |
+| GAP-024 | Goals from telemetry | Daily commit goal auto-progresses from Git events | E | open |
+| GAP-025 | Telemetry settings UI | Opt-in toggle, source toggles, repo path config, Compose UI test | E | open |
+| GAP-026 | Telemetry tests | Unit tests for aggregates/processing, broadcast instrumentation test, host-agent dry-run test | E | open |
+
 ## P2 — Nice to have
 
 | ID | Gap | Acceptance Criteria | Phase | Status |
