@@ -64,6 +64,13 @@ Over the network (e.g., ChromeOS Flex with ADB debugging enabled):
 ./pixel_dev_loop.sh chromeos-flex.local:5555
 ```
 
+Wireless debugging / Shizuku pairing (Android 11+):
+
+```bash
+./pixel_dev_loop.sh --pair 192.168.1.42:42073 abcdefgh
+./pixel_dev_loop.sh 192.168.1.42:5555
+```
+
 You can also set `ADB_HOST` instead of passing an argument.
 
 ## Project Structure

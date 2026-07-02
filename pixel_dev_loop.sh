@@ -15,7 +15,9 @@ LOGCAT_FILE="/tmp/vibe_dashboard_smoke_test.log"
 MAX_RETRIES=7
 
 usage() {
-    echo "Usage: $0 [adb_host[:port]]"
+    echo "Usage:"
+    echo "  $0 [adb_host[:port]]"
+    echo "  $0 --pair <host:port> <pairing_code>"
     echo
     echo "Physical-device / emulator smoke-test loop for Vibe Dashboard Android."
     echo
@@ -24,19 +26,48 @@ usage() {
     echo "  $0 192.168.1.42              # adb connect to a network Android device"
     echo "  $0 chromeos-flex.local:5555  # adb connect to a ChromeOS Flex/Android subsystem"
     echo
+    echo "Wireless debugging / Shizuku pairing (Android 11+):"
+    echo "  $0 --pair 192.168.1.42:42073 abcdefgh"
+    echo "  $0 192.168.1.42:5555         # after pairing, connect normally"
+    echo
     echo "You can also set ADB_HOST env var instead of passing an argument."
 }
 
-# Parse optional ADB host from argument or environment.
-ADB_HOST="${1:-${ADB_HOST:-}}"
+# Parse arguments.
+ADB_HOST=""
+PAIR_TARGET=""
+PAIR_CODE=""
 
-if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+if [[ "${1:-}" == "--pair" ]]; then
+    if [[ $# -lt 3 ]]; then
+        echo "ERROR: --pair requires <host:port> <pairing_code>"
+        usage
+        exit 1
+    fi
+    PAIR_TARGET="$2"
+    PAIR_CODE="$3"
+    shift 3
+    # After pairing, remaining arg (if any) is the connect target.
+    ADB_HOST="${1:-${ADB_HOST:-}}"
+elif [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
+else
+    ADB_HOST="${1:-${ADB_HOST:-}}"
 fi
 
 echo "=== Vibe Dashboard Android — Pixel Dev Loop ==="
 echo
+
+# Pair first if requested (Android 11+ wireless debugging / Shizuku).
+if [[ -n "$PAIR_TARGET" && -n "$PAIR_CODE" ]]; then
+    echo "[0/6] Pairing with wireless ADB target $PAIR_TARGET..."
+    if ! adb pair "$PAIR_TARGET" "$PAIR_CODE"; then
+        echo "ERROR: adb pair $PAIR_TARGET failed."
+        echo "Make sure wireless debugging is enabled and the pairing code is current."
+        exit 1
+    fi
+fi
 
 # Ensure a device is connected.
 echo "[1/6] Checking for connected device..."
