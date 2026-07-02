@@ -73,6 +73,19 @@ Wireless debugging / Shizuku pairing (Android 11+):
 
 You can also set `ADB_HOST` instead of passing an argument.
 
+### On-device Shizuku QA (no adb cable/network required)
+
+If the device has Shizuku installed and `rish` is in PATH:
+
+```bash
+# Full smoke test: install, launch, monkey stress, reinstall
+./shizuku_loop.sh
+./shizuku_loop.sh debug
+
+# UI automation: bottom navigation and tracker start
+python3 shizuku_ui_test.py
+```
+
 ## Project Structure
 
 See `DEVELOPMENT_PLAN.md` for the original architecture overview.
