@@ -16,6 +16,7 @@ import com.vibecoding.android.data.local.dao.PendingMutationDao
 import com.vibecoding.android.data.local.dao.ProjectDao
 import com.vibecoding.android.data.local.dao.RouterAnalyticsDao
 import com.vibecoding.android.data.local.dao.SessionDao
+import com.vibecoding.android.data.local.dao.TelemetryEventDao
 import com.vibecoding.android.data.local.entity.AiPromptEntity
 import com.vibecoding.android.data.local.entity.BlockerEntity
 import com.vibecoding.android.data.local.entity.BuildEventEntity
@@ -27,6 +28,7 @@ import com.vibecoding.android.data.local.entity.PendingMutationEntity
 import com.vibecoding.android.data.local.entity.ProjectEntity
 import com.vibecoding.android.data.local.entity.RouterAnalyticsEntity
 import com.vibecoding.android.data.local.entity.SessionEntity
+import com.vibecoding.android.data.local.entity.TelemetryEventEntity
 import com.vibecoding.android.data.local.migration.MIGRATION_1_2
 import com.vibecoding.android.data.local.migration.MIGRATION_2_3
 import com.vibecoding.android.data.local.migration.MIGRATION_3_4
@@ -37,6 +39,7 @@ import com.vibecoding.android.data.local.migration.MIGRATION_7_8
 import com.vibecoding.android.data.local.migration.MIGRATION_8_9
 import com.vibecoding.android.data.local.migration.MIGRATION_9_10
 import com.vibecoding.android.data.local.migration.MIGRATION_10_11
+import com.vibecoding.android.data.local.migration.MIGRATION_11_12
 
 @Database(
     entities = [
@@ -50,9 +53,10 @@ import com.vibecoding.android.data.local.migration.MIGRATION_10_11
         NoteEntity::class,
         BlockerEntity::class,
         BuildEventEntity::class,
-        ObjectiveEntity::class
+        ObjectiveEntity::class,
+        TelemetryEventEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -69,6 +73,7 @@ abstract class VibeDatabase : RoomDatabase() {
     abstract fun pendingMutationDao(): PendingMutationDao
     abstract fun routerAnalyticsDao(): RouterAnalyticsDao
     abstract fun projectDao(): ProjectDao
+    abstract fun telemetryEventDao(): TelemetryEventDao
 
     companion object {
         private const val DATABASE_NAME = "vibe_coding.db"
@@ -88,7 +93,7 @@ abstract class VibeDatabase : RoomDatabase() {
                 VibeDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                 .build()
         }
     }

@@ -69,7 +69,7 @@ data class TelemetryEvent(
 )
 ```
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/domain/model/TelemetrySource.kt \
@@ -94,7 +94,7 @@ git commit -m "feat(telemetry): add TelemetryEvent domain model and source enum"
 - Consumes: `TelemetryEvent` domain model.
 - Produces: `TelemetryEventEntity`, `TelemetryEventDao`, Room version 12, mapper extensions `TelemetryEventEntity.toDomain()` and `TelemetryEvent.toEntity()`.
 
-- [ ] **Step 1: Write the entity**
+- [x] **Step 1: Write the entity**
 
 ```kotlin
 package com.vibecoding.android.data.local.entity
@@ -120,7 +120,7 @@ data class TelemetryEventEntity(
 )
 ```
 
-- [ ] **Step 2: Write the DAO**
+- [x] **Step 2: Write the DAO**
 
 ```kotlin
 package com.vibecoding.android.data.local.dao
@@ -164,7 +164,7 @@ interface TelemetryEventDao {
 }
 ```
 
-- [ ] **Step 3: Write migration 11→12**
+- [x] **Step 3: Write migration 11→12**
 
 ```kotlin
 package com.vibecoding.android.data.local.migration
@@ -198,7 +198,7 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
 }
 ```
 
-- [ ] **Step 4: Add entity to database and bump version**
+- [x] **Step 4: Add entity to database and bump version**
 
 Modify `VibeDatabase.kt`:
 - Add `TelemetryEventEntity::class` to the `entities` array.
@@ -206,7 +206,7 @@ Modify `VibeDatabase.kt`:
 - Add `abstract fun telemetryEventDao(): TelemetryEventDao`.
 - Add `MIGRATION_11_12` to `addMigrations(...)`.
 
-- [ ] **Step 5: Provide DAO in DatabaseModule**
+- [x] **Step 5: Provide DAO in DatabaseModule**
 
 Add inside `DatabaseModule`:
 
@@ -216,7 +216,7 @@ fun provideTelemetryEventDao(database: VibeDatabase): TelemetryEventDao =
     database.telemetryEventDao()
 ```
 
-- [ ] **Step 6: Add mapper extensions**
+- [x] **Step 6: Add mapper extensions**
 
 Append to `EntityMapper.kt`:
 
@@ -251,7 +251,7 @@ fun TelemetryEvent.toEntity(): TelemetryEventEntity = TelemetryEventEntity(
 )
 ```
 
-- [ ] **Step 7: Add migration test**
+- [x] **Step 7: Add migration test**
 
 In `MigrationTest.kt`, add:
 
@@ -295,7 +295,7 @@ fun migrate11To12() {
 
 Also update `migrateAll()` to include `MIGRATION_11_12` and create version 1 database migrating to 12.
 
-- [ ] **Step 8: Build and run migration test**
+- [x] **Step 8: Build and run migration test**
 
 ```bash
 ./gradlew :app:kspDebugKotlin
@@ -304,7 +304,7 @@ Also update `migrateAll()` to include `MIGRATION_11_12` and create version 1 dat
 
 Expected: migration tests pass; schema 12 exported to `app/schemas/`.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/data/local/entity/TelemetryEventEntity.kt \

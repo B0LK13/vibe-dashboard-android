@@ -245,8 +245,44 @@ class MigrationTest {
 
     @Test
     @Throws(IOException::class)
+    fun migrate11To12() {
+        var db = helper.createDatabase(testDbName, 11)
+        db.execSQL(
+            """
+            INSERT INTO projects (name, description, packageName, statusOrdinal, createdAt, updatedAt)
+            VALUES ('Vibe Dashboard', 'Android MVP', 'com.vibecoding.android', 0, 1000, 1000)
+            """.trimIndent()
+        )
+        db.close()
+
+        db = helper.runMigrationsAndValidate(testDbName, 12, true, MIGRATION_11_12)
+
+        val cursor = db.query("SELECT COUNT(*) FROM telemetry_events")
+        assertEquals(true, cursor.moveToFirst())
+        assertEquals(0, cursor.getInt(0))
+        cursor.close()
+
+        db.execSQL(
+            """
+            INSERT INTO telemetry_events (
+                id, timestampEpochMillis, source, type, repoPath, projectId,
+                durationMs, status, title, summary, payloadJson, processed
+            ) VALUES ('ev-1', 1000, 'GIT', 'git.commit.created', '~/app', 1, NULL, NULL,
+                      'fix bug', '1 file changed', '{}', 0)
+            """.trimIndent()
+        )
+        val eventCursor = db.query("SELECT projectId FROM telemetry_events WHERE id = 'ev-1'")
+        assertEquals(true, eventCursor.moveToFirst())
+        assertEquals(1L, eventCursor.getLong(0))
+        eventCursor.close()
+
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
     fun migrateAll() {
-        // Test the full migration chain from 1 to 11.
+        // Test the full migration chain from 1 to 12.
         helper.createDatabase(testDbName, 1).apply { close() }
         Room.databaseBuilder(
             InstrumentationRegistry.getInstrumentation().targetContext,
@@ -263,7 +299,8 @@ class MigrationTest {
                 MIGRATION_7_8,
                 MIGRATION_8_9,
                 MIGRATION_9_10,
-                MIGRATION_10_11
+                MIGRATION_10_11,
+                MIGRATION_11_12
             )
             .build()
             .apply {
