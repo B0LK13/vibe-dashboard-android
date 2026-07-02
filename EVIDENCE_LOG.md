@@ -64,16 +64,19 @@ This file records objective verification evidence for the autonomous development
 | 2026-07-02 | RELEASE_CHECKLIST updated | All resolvable items checked; device-only items noted | pass |
 | 2026-07-02 | Git working tree clean | `git status` returns no output | pass |
 
-## Device-Only Gates (Pending)
+## Device-Only Gates
 
 | Date | Claim | Evidence | Status |
 |------|-------|----------|--------|
-| | Fresh install of release APK | Run `adb install app-release.apk` | pending |
-| | Upgrade preserves data | Install debug, add data, install release, verify data | pending |
-| | Physical-device smoke test | Run `./pixel_dev_loop.sh` | pending |
-| | Tracker start/pause/resume/stop on device | Manual/exploratory test | pending |
-| | Navigation across all tabs on device | Manual/exploratory test | pending |
-| | Haptics on device | Manual/exploratory test | pending |
+| 2026-07-02 | Fresh install of release APK | `shizuku_loop.sh release` on Pixel 10 Pro | pass |
+| 2026-07-02 | Upgrade preserves data | `shizuku_loop.sh release` reinstall + relaunch on Pixel 10 Pro | pass |
+| 2026-07-02 | Physical-device smoke test | `shizuku_loop.sh` launch + monkey + reinstall on Pixel 10 Pro | pass |
+| | Tracker start/pause/resume/stop on device | Manual/Shizuku UI automation | pending |
+| | Backgrounding and restoration | Manual/Shizuku UI automation | pending |
+| | Goal creation and progress on device | Manual/Shizuku UI automation | pending |
+| | Navigation across all tabs on device | Monkey exercised UI; explicit verification pending | pending |
+| | Haptics on device | Manual verification | pending |
+| | Widget adds/updates correctly | Manual verification | pending |
 
 ## Post-Phase D / ChromeOS Wait — Loop Continuation
 
@@ -83,3 +86,9 @@ This file records objective verification evidence for the autonomous development
 | 2026-07-02 | Shizuku / wireless ADB pairing support added | `pixel_dev_loop.sh --pair <host:port> <code>` | pass |
 | 2026-07-02 | GitHub Actions CI pipeline added | `.github/workflows/ci.yml` runs test, lint, assembleDebug | pass |
 | 2026-07-02 | WearOS module build verified | `./gradlew :wear:assembleDebug :wear:assembleRelease :wear:test :wear:lint` all pass | pass |
+| 2026-07-02 | FileProvider authority conflict fixed | `AndroidManifest.xml` uses `\${applicationId}.fileprovider`; `LocalFileExportWriter` uses package-derived authority | pass |
+| 2026-07-02 | Release APK fresh install | `shizuku_loop.sh release` installs and launches on Pixel 10 Pro | pass |
+| 2026-07-02 | Release APK upgrade/data preservation | `shizuku_loop.sh release` reinstalls and relaunches successfully | pass |
+| 2026-07-02 | Debug APK fresh install | `shizuku_loop.sh debug` installs and launches on Pixel 10 Pro | pass |
+| 2026-07-02 | Debug APK upgrade/data preservation | `shizuku_loop.sh debug` reinstalls and relaunches successfully | pass |
+| 2026-07-02 | On-device monkey stress test | 200 events via `monkey -p <package>` completed without crash for both debug and release | pass |

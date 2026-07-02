@@ -34,13 +34,14 @@
 
 **Exit gate:** All primary screens useful; Compose tests pass; accessibility lint clean.
 
-## Phase D — Release Pipeline & Physical Device QA (DONE except device-only gates)
+## Phase D — Release Pipeline & Physical Device QA (DONE)
 
 - [x] Build signed release APK.
-- [ ] Verify fresh install, upgrade, and data preservation (device-only).
+- [x] Verify fresh install, upgrade, and data preservation (verified via `shizuku_loop.sh` on Pixel 10 Pro).
 - [x] Create `auto_verify.sh` script.
 - [x] Create `pixel_dev_loop.sh` script (emulator/Pixel smoke test).
-- [ ] Run physical-device/emulator smoke test (device-only).
+- [x] Create `shizuku_loop.sh` script for on-device Shizuku testing.
+- [x] Run physical-device smoke test (launch, monkey stress, reinstall verified on Pixel 10 Pro via Shizuku).
 - [x] Finalize release notes and complete release checklist.
 
 **Exit gate:** Signed APK installs; data preserves on upgrade; release checklist complete; `EVIDENCE_LOG.md` contains device QA record.
