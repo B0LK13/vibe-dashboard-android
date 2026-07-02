@@ -29,7 +29,7 @@
 **Interfaces:**
 - Produces: `TelemetrySource` enum and `TelemetryEvent` data class used by repository, use cases, and host agent schema.
 
-- [ ] **Step 1: Write the source enum**
+- [x] **Step 1: Write the source enum**
 
 ```kotlin
 package com.vibecoding.android.domain.model
@@ -44,7 +44,7 @@ enum class TelemetrySource {
 }
 ```
 
-- [ ] **Step 2: Write the event model**
+- [x] **Step 2: Write the event model**
 
 ```kotlin
 package com.vibecoding.android.domain.model
