@@ -15,6 +15,8 @@ captures
 local.properties
 /app/build
 /app/release
+/wear/build
+/wear/release
 *.apk
 *.aab
 *.jks
