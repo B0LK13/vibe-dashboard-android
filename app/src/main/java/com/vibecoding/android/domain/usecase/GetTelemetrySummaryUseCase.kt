@@ -26,9 +26,9 @@ class GetTelemetrySummaryUseCase @Inject constructor(
         return TelemetrySummary(
             date = date,
             commitsToday = commits.size,
-            filesChangedToday = payloads.sumOf { it.get("filesChanged")?.asInt ?: 0 },
-            insertionsToday = payloads.sumOf { it.get("insertions")?.asInt ?: 0 },
-            deletionsToday = payloads.sumOf { it.get("deletions")?.asInt ?: 0 },
+            filesChangedToday = payloads.sumOf { it.intOrZero("filesChanged") },
+            insertionsToday = payloads.sumOf { it.intOrZero("insertions") },
+            deletionsToday = payloads.sumOf { it.intOrZero("deletions") },
             buildsSucceededToday = events.count { it.source == TelemetrySource.GRADLE && it.type == "gradle.build.succeeded" },
             buildsFailedToday = events.count { it.source == TelemetrySource.GRADLE && it.type == "gradle.build.failed" },
             deploysToday = events.count { it.source == TelemetrySource.ADB && it.type == "adb.deploy.succeeded" },
@@ -42,5 +42,10 @@ class GetTelemetrySummaryUseCase @Inject constructor(
         } catch (_: Exception) {
             JsonObject()
         }
+    }
+
+    private fun JsonObject.intOrZero(key: String): Int {
+        val element = get(key) ?: return 0
+        return if (element.isJsonPrimitive && element.asJsonPrimitive.isNumber) element.asInt else 0
     }
 }
