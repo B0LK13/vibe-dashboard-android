@@ -1065,7 +1065,7 @@ git commit -m "feat(telemetry): add telemetry summary aggregates for dashboard"
 - Consumes: `GetTelemetrySummaryUseCase`.
 - Produces: `DashboardUiState` enriched with `TelemetrySummary`.
 
-- [ ] **Step 1: Add telemetry summary to UI state**
+- [x] **Step 1: Add telemetry summary to UI state**
 
 Add a field to the existing `DashboardUiState` data class (location inside `DashboardViewModel.kt` or adjacent file):
 
@@ -1073,7 +1073,7 @@ Add a field to the existing `DashboardUiState` data class (location inside `Dash
 val telemetrySummary: TelemetrySummary? = null
 ```
 
-- [ ] **Step 2: Refresh telemetry in ViewModel**
+- [x] **Step 2: Refresh telemetry in ViewModel**
 
 Inside `DashboardViewModel.refreshDashboard()` (or create it if absent), after existing data is loaded:
 
@@ -1090,7 +1090,7 @@ viewModelScope.launch {
 
 Inject `GetTelemetrySummaryUseCase` into the `DashboardViewModel` constructor.
 
-- [ ] **Step 3: Add telemetry cards to DashboardScreen**
+- [x] **Step 3: Add telemetry cards to DashboardScreen**
 
 Add a new composable section below the existing productivity summary:
 
@@ -1124,7 +1124,7 @@ private fun TelemetryStat(label: String, value: String) {
 
 Render `TelemetrySummarySection(summary)` when `state.telemetrySummary != null`.
 
-- [ ] **Step 4: Run Compose and unit tests**
+- [x] **Step 4: Run Compose and unit tests**
 
 ```bash
 ./gradlew :app:test --tests "com.vibecoding.android.presentation.viewmodel.DashboardViewModelTest"
@@ -1133,7 +1133,7 @@ Render `TelemetrySummarySection(summary)` when `state.telemetrySummary != null`.
 
 Expected: existing tests still pass; dashboard renders telemetry stats.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/presentation/viewmodel/DashboardViewModel.kt \

@@ -7,6 +7,7 @@ import com.vibecoding.android.domain.model.Insight
 import com.vibecoding.android.domain.model.Mood
 import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetrySummary
 import com.vibecoding.android.domain.model.VibeType
 import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.domain.repository.InsightRepository
@@ -19,6 +20,7 @@ import com.vibecoding.android.domain.usecase.ExportDataUseCase
 import com.vibecoding.android.domain.usecase.ExportResult
 import com.vibecoding.android.domain.usecase.GenerateMorningBriefUseCase
 import com.vibecoding.android.domain.usecase.GetProjectObjectiveSummaryUseCase
+import com.vibecoding.android.domain.usecase.GetTelemetrySummaryUseCase
 import com.vibecoding.android.domain.usecase.GetWeeklyTrendsUseCase
 import com.vibecoding.android.domain.usecase.MarkMorningBriefShownUseCase
 import com.vibecoding.android.domain.usecase.ObjectiveSummary
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -102,6 +105,7 @@ data class DashboardUiState(
         byStatus = emptyMap(),
         completionPercentage = 0f
     ),
+    val telemetrySummary: TelemetrySummary? = null,
     val errorMessage: String? = null
 )
 
@@ -119,7 +123,8 @@ class DashboardViewModel @Inject constructor(
     private val markMorningBriefShownUseCase: MarkMorningBriefShownUseCase,
     private val exportDataUseCase: ExportDataUseCase,
     private val getProjectObjectiveSummaryUseCase: GetProjectObjectiveSummaryUseCase,
-    private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase
+    private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase,
+    private val getTelemetrySummaryUseCase: GetTelemetrySummaryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -178,6 +183,19 @@ class DashboardViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { generateMorningBrief() }
         }
+
+        viewModelScope.launch {
+            runCatching { refreshTelemetrySummary() }
+        }
+    }
+
+    private suspend fun refreshTelemetrySummary() {
+        val telemetrySummary = try {
+            getTelemetrySummaryUseCase.forDate()
+        } catch (_: Exception) {
+            null
+        }
+        _uiState.update { it.copy(telemetrySummary = telemetrySummary) }
     }
 
     fun regenerateMorningBrief(tier: Tier? = null) {

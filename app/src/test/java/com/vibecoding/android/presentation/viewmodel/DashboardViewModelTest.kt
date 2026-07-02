@@ -8,6 +8,7 @@ import com.vibecoding.android.domain.model.ProductivityScore
 import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.ProjectStatus
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetrySummary
 import com.vibecoding.android.domain.model.VibeType
 import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.domain.repository.InsightRepository
@@ -20,6 +21,7 @@ import com.vibecoding.android.domain.usecase.ExportDataUseCase
 import com.vibecoding.android.domain.usecase.ExportResult
 import com.vibecoding.android.domain.usecase.GenerateMorningBriefUseCase
 import com.vibecoding.android.domain.usecase.GetProjectObjectiveSummaryUseCase
+import com.vibecoding.android.domain.usecase.GetTelemetrySummaryUseCase
 import com.vibecoding.android.domain.usecase.GetWeeklyTrendsUseCase
 import com.vibecoding.android.domain.usecase.MarkMorningBriefShownUseCase
 import com.vibecoding.android.domain.usecase.ObjectiveSummary
@@ -66,6 +68,7 @@ class DashboardViewModelTest {
     private val exportDataUseCase: ExportDataUseCase = mockk(relaxed = true)
     private val getProjectObjectiveSummaryUseCase: GetProjectObjectiveSummaryUseCase = mockk(relaxed = true)
     private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase = mockk(relaxed = true)
+    private val getTelemetrySummaryUseCase: GetTelemetrySummaryUseCase = mockk(relaxed = true)
 
     @Before
     fun setup() {
@@ -114,7 +117,8 @@ class DashboardViewModelTest {
             markMorningBriefShownUseCase = markMorningBriefShownUseCase,
             exportDataUseCase = exportDataUseCase,
             getProjectObjectiveSummaryUseCase = getProjectObjectiveSummaryUseCase,
-            getWeeklyTrendsUseCase = getWeeklyTrendsUseCase
+            getWeeklyTrendsUseCase = getWeeklyTrendsUseCase,
+            getTelemetrySummaryUseCase = getTelemetrySummaryUseCase
         )
     }
 
@@ -173,6 +177,27 @@ class DashboardViewModelTest {
 
         assertEquals(4, viewModel.uiState.value.objectiveSummary.total)
         assertEquals(0.5f, viewModel.uiState.value.objectiveSummary.completionPercentage, 0.01f)
+    }
+
+    @Test
+    fun `loadDashboard populates telemetry summary`() = runTest(testDispatcher) {
+        val telemetrySummary = TelemetrySummary(
+            date = LocalDate.now(),
+            commitsToday = 3,
+            filesChangedToday = 7,
+            insertionsToday = 42,
+            deletionsToday = 5,
+            buildsSucceededToday = 0,
+            buildsFailedToday = 0,
+            deploysToday = 0,
+            aiPromptsToday = 0
+        )
+        coEvery { getTelemetrySummaryUseCase.forDate() } returns telemetrySummary
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(telemetrySummary, viewModel.uiState.value.telemetrySummary)
     }
 
     @Test

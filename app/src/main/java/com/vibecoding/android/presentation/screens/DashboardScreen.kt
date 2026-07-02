@@ -41,6 +41,7 @@ import com.vibecoding.android.domain.model.InsightType
 import com.vibecoding.android.domain.model.Mood
 import com.vibecoding.android.domain.model.ProductivityScore
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetrySummary
 import com.vibecoding.android.domain.model.VibeType
 import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.presentation.components.ActivityHeatmap
@@ -165,6 +166,12 @@ internal fun DashboardScreenContent(
             totalDuration = uiState.productivitySummary.totalDuration,
             averageScore = uiState.productivitySummary.averageScore
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        uiState.telemetrySummary?.let { summary ->
+            TelemetrySummarySection(summary = summary)
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -714,6 +721,37 @@ private fun InsightsSection(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TelemetrySummarySection(summary: TelemetrySummary) {
+    GlassCard(glowColor = MaterialTheme.colorScheme.primary) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Today from telemetry",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                TelemetryStat(label = "Commits", value = summary.commitsToday.toString())
+                TelemetryStat(label = "Files", value = summary.filesChangedToday.toString())
+                TelemetryStat(label = "+LOC", value = summary.insertionsToday.toString())
+                TelemetryStat(label = "-LOC", value = summary.deletionsToday.toString())
+            }
+        }
+    }
+}
+
+@Composable
+private fun TelemetryStat(label: String, value: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = value, style = MaterialTheme.typography.headlineSmall)
+        Text(text = label, style = MaterialTheme.typography.labelSmall)
     }
 }
 
