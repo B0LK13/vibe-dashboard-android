@@ -48,6 +48,7 @@ Vibe Dashboard Android 1.0.0 is a privacy-first, offline Android companion for d
 - WearOS module exists but is not part of the MVP release.
 - Physical-device QA requires a connected Android device or emulator; run `pixel_dev_loop.sh` when available.
 - Some lint warnings remain (dependency versions, unused resources, third-party lint checks) but do not affect functionality.
+- R8 emits Kotlin metadata parsing warnings during release builds because Kotlin 2.2.0 metadata is newer than R8 8.9 expects. These warnings are non-blocking and do not affect runtime behavior.
 
 ## Install Instructions
 

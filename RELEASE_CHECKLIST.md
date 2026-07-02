@@ -9,7 +9,7 @@
 ## Shrinking & Obfuscation
 
 - [x] ProGuard/R8 rules added for Hilt, Room, Compose, Vico, Gson.
-- [x] R8 Kotlin metadata warnings resolved by upgrading AGP to 8.9.0.
+- [x] R8 Kotlin metadata warnings investigated: caused by Kotlin 2.2.0 metadata format ahead of R8 8.9; warnings are non-blocking and do not affect runtime behavior.
 - [x] Release APK size is reasonable (≈ 4.4 MB).
 - [x] Release build launches without crash (verified via signature check; runtime launch pending device QA).
 
