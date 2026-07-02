@@ -19,11 +19,11 @@ class LocalFileExportWriter @Inject constructor(
         val timestamp = Instant.now().epochSecond
         val file = File(exportDir, "vibe_dashboard_export_$timestamp.json")
         file.writeText(content)
-        return FileProvider.getUriForFile(context, AUTHORITY, file).toString()
+        val authority = "${context.packageName}.fileprovider"
+        return FileProvider.getUriForFile(context, authority, file).toString()
     }
 
     companion object {
-        private const val AUTHORITY = "com.vibecoding.android.fileprovider"
         private const val EXPORT_DIR = "exports"
     }
 }
