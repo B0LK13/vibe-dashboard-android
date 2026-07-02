@@ -61,6 +61,11 @@
                 android:resource="@xml/focus_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".data.telemetry.TelemetryBroadcastReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver" />
+
     </application>
 
 </manifest>
