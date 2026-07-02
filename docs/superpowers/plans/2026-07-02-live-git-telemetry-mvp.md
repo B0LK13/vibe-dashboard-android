@@ -910,7 +910,7 @@ git commit -m "feat(telemetry): add broadcast receiver, worker, and event proces
 - Consumes: `TelemetryRepository`, `TelemetryEvent`.
 - Produces: `TelemetrySummary` for the current day and selected window.
 
-- [ ] **Step 1: Write summary model**
+- [x] **Step 1: Write summary model**
 
 ```kotlin
 package com.vibecoding.android.domain.model
@@ -930,7 +930,7 @@ data class TelemetrySummary(
 )
 ```
 
-- [ ] **Step 2: Write the use case**
+- [x] **Step 2: Write the use case**
 
 ```kotlin
 package com.vibecoding.android.domain.usecase
@@ -981,7 +981,7 @@ class GetTelemetrySummaryUseCase @Inject constructor(
 }
 ```
 
-- [ ] **Step 3: Write the test**
+- [x] **Step 3: Write the test**
 
 ```kotlin
 package com.vibecoding.android.domain.usecase
@@ -1042,7 +1042,7 @@ class GetTelemetrySummaryUseCaseTest {
 }
 ```
 
-- [ ] **Step 4: Run tests and commit**
+- [x] **Step 4: Run tests and commit**
 
 ```bash
 ./gradlew :app:test --tests "com.vibecoding.android.domain.usecase.GetTelemetrySummaryUseCaseTest"
