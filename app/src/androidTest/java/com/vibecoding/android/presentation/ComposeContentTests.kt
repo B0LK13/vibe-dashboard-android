@@ -37,6 +37,7 @@ import com.vibecoding.android.presentation.screens.DashboardScreenContent
 import com.vibecoding.android.presentation.screens.GoalsScreenContent
 import com.vibecoding.android.presentation.screens.JournalScreenContent
 import com.vibecoding.android.presentation.screens.ObjectivesScreenContent
+import com.vibecoding.android.presentation.screens.TelemetrySettingsScreenContent
 import com.vibecoding.android.presentation.screens.TrackerScreenContent
 import com.vibecoding.android.presentation.screens.VaultScreenContent
 import com.vibecoding.android.presentation.theme.VibeCodingTheme
@@ -225,6 +226,18 @@ class ComposeContentTests {
         composeTestRule.onNodeWithText("Objectives").assertIsDisplayed()
         composeTestRule.onNodeWithText("Ship MVP").assertIsDisplayed()
         composeTestRule.onNodeWithText("In Progress").assertIsDisplayed()
+    }
+
+    @Test
+    fun telemetrySettingsScreenContent_displaysTitleAndDescription() {
+        composeTestRule.setContent {
+            VibeCodingTheme {
+                TelemetrySettingsScreenContent()
+            }
+        }
+
+        composeTestRule.onNodeWithText("Telemetry").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Live development telemetry is opt-in and local-only. Enable the host agent to feed Git, Gradle, ADB, and AI events.").assertIsDisplayed()
     }
 
     private fun sampleProject() = Project(

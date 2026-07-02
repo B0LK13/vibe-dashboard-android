@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
@@ -54,6 +55,7 @@ sealed class BottomNavItem(
     data object Objectives : BottomNavItem(Screen.Objectives.route, "Objectives", Icons.Default.TaskAlt)
     data object Dashboard : BottomNavItem(Screen.Dashboard.route, "Stats", Icons.Default.BarChart)
     data object Goals : BottomNavItem(Screen.Goals.route, "Goals", Icons.Default.Flag)
+    data object Telemetry : BottomNavItem(Screen.Telemetry.route, "Telemetry", Icons.Default.Settings)
 }
 
 val bottomNavItems = listOf(
@@ -62,7 +64,8 @@ val bottomNavItems = listOf(
     BottomNavItem.Vault,
     BottomNavItem.Objectives,
     BottomNavItem.Dashboard,
-    BottomNavItem.Goals
+    BottomNavItem.Goals,
+    BottomNavItem.Telemetry
 )
 
 @Composable
