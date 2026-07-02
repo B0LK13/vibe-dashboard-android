@@ -634,7 +634,7 @@ git commit -m "feat(telemetry): add LogTelemetryEventUseCase with deduplication"
 - Consumes: `event_json` extra string from broadcast; `LogTelemetryEventUseCase`.
 - Produces: Persisted `TelemetryEvent` and optional downstream side effects.
 
-- [ ] **Step 1: Write JSON envelope DTO and processor**
+- [x] **Step 1: Write JSON envelope DTO and processor**
 
 ```kotlin
 package com.vibecoding.android.data.telemetry
@@ -708,7 +708,7 @@ class TelemetryEventProcessor @Inject constructor() {
 }
 ```
 
-- [ ] **Step 2: Write the worker**
+- [x] **Step 2: Write the worker**
 
 ```kotlin
 package com.vibecoding.android.data.telemetry
@@ -751,7 +751,7 @@ class ProcessTelemetryEventWorker @AssistedInject constructor(
 }
 ```
 
-- [ ] **Step 3: Write the broadcast receiver**
+- [x] **Step 3: Write the broadcast receiver**
 
 ```kotlin
 package com.vibecoding.android.data.telemetry
@@ -786,7 +786,7 @@ class TelemetryBroadcastReceiver : BroadcastReceiver() {
 }
 ```
 
-- [ ] **Step 4: Register receiver in manifest**
+- [x] **Step 4: Register receiver in manifest**
 
 Add inside `<application>`:
 
@@ -807,7 +807,7 @@ Wait — `android:permission` here restricts who can send broadcasts *to* this r
     tools:ignore="ExportedReceiver" />
 ```
 
-- [ ] **Step 5: Add DI module for processor**
+- [x] **Step 5: Add DI module for processor**
 
 Create `app/src/main/java/com/vibecoding/android/di/TelemetryModule.kt`:
 
@@ -831,7 +831,7 @@ object TelemetryModule {
 }
 ```
 
-- [ ] **Step 6: Write processor unit test**
+- [x] **Step 6: Write processor unit test**
 
 ```kotlin
 package com.vibecoding.android.data.telemetry
@@ -878,7 +878,7 @@ class TelemetryEventProcessorTest {
 }
 ```
 
-- [ ] **Step 7: Run tests and build**
+- [x] **Step 7: Run tests and build**
 
 ```bash
 ./gradlew :app:test --tests "com.vibecoding.android.data.telemetry.TelemetryEventProcessorTest"
@@ -887,7 +887,7 @@ class TelemetryEventProcessorTest {
 
 Expected: tests pass; debug build succeeds.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/data/telemetry/ \
