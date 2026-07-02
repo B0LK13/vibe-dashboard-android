@@ -1157,7 +1157,7 @@ git commit -m "feat(telemetry): wire telemetry summary into dashboard"
 - Consumes: existing theme/components.
 - Produces: `Screen.Telemetry` route and bottom-bar entry.
 
-- [ ] **Step 1: Add route to Screen sealed class**
+- [x] **Step 1: Add route to Screen sealed class**
 
 Add to `VibeNavHost.kt`:
 
@@ -1165,11 +1165,11 @@ Add to `VibeNavHost.kt`:
 data object Telemetry : Screen("telemetry")
 ```
 
-- [ ] **Step 2: Add bottom-bar item**
+- [x] **Step 2: Add bottom-bar item**
 
 In `VibeBottomBar.kt`, add a telemetry/settings icon entry for route `Screen.Telemetry.route`. Use an existing settings-style icon if available, otherwise use `Icons.Default.Build` as a placeholder.
 
-- [ ] **Step 3: Create the settings screen**
+- [x] **Step 3: Create the settings screen**
 
 Create `TelemetrySettingsScreen.kt`:
 
@@ -1206,7 +1206,7 @@ fun TelemetrySettingsScreen(
 }
 ```
 
-- [ ] **Step 4: Create the ViewModel**
+- [x] **Step 4: Create the ViewModel**
 
 Create `TelemetrySettingsViewModel.kt`:
 
@@ -1221,7 +1221,7 @@ import javax.inject.Inject
 class TelemetrySettingsViewModel @Inject constructor() : ViewModel()
 ```
 
-- [ ] **Step 5: Wire route in VibeNavHost**
+- [x] **Step 5: Wire route in VibeNavHost**
 
 Add:
 
@@ -1229,7 +1229,7 @@ Add:
 composable(Screen.Telemetry.route) { TelemetrySettingsScreen() }
 ```
 
-- [ ] **Step 6: Add Compose UI test**
+- [x] **Step 6: Add Compose UI test**
 
 In `ComposeContentTests.kt`, add a test that navigates to the telemetry route and asserts "Telemetry" is displayed:
 
@@ -1241,7 +1241,7 @@ fun telemetrySettingsScreenDisplaysTitle() {
 }
 ```
 
-- [ ] **Step 7: Run tests**
+- [x] **Step 7: Run tests**
 
 ```bash
 ./gradlew :app:connectedAndroidTest
@@ -1249,7 +1249,7 @@ fun telemetrySettingsScreenDisplaysTitle() {
 
 Expected: navigation tests pass.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/presentation/screens/TelemetrySettingsScreen.kt \

@@ -11,6 +11,7 @@ import com.vibecoding.android.presentation.screens.ObjectivesScreen
 import com.vibecoding.android.presentation.screens.TrackerScreen
 import com.vibecoding.android.presentation.screens.GoalsScreen
 import com.vibecoding.android.presentation.screens.VaultScreen
+import com.vibecoding.android.presentation.screens.TelemetrySettingsScreen
 
 sealed class Screen(val route: String) {
     data object Tracker : Screen("tracker")
@@ -19,6 +20,7 @@ sealed class Screen(val route: String) {
     data object Dashboard : Screen("dashboard")
     data object Goals : Screen("goals")
     data object Objectives : Screen("objectives")
+    data object Telemetry : Screen("telemetry")
 }
 
 @Composable
@@ -38,5 +40,6 @@ fun VibeNavHost(
         composable(Screen.Dashboard.route) { DashboardScreen() }
         composable(Screen.Goals.route) { GoalsScreen() }
         composable(Screen.Objectives.route) { ObjectivesScreen() }
+        composable(Screen.Telemetry.route) { TelemetrySettingsScreen() }
     }
 }

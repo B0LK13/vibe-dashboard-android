@@ -37,6 +37,7 @@ import com.vibecoding.android.presentation.screens.DashboardScreenContent
 import com.vibecoding.android.presentation.screens.GoalsScreenContent
 import com.vibecoding.android.presentation.screens.JournalScreenContent
 import com.vibecoding.android.presentation.screens.ObjectivesScreenContent
+import com.vibecoding.android.presentation.screens.TelemetrySettingsScreen
 import com.vibecoding.android.presentation.screens.TrackerScreenContent
 import com.vibecoding.android.presentation.screens.VaultScreenContent
 import com.vibecoding.android.presentation.theme.VibeCodingTheme
@@ -206,6 +207,18 @@ class ComposeContentTests {
         composeTestRule.onNodeWithText("Goals").assertIsDisplayed()
         composeTestRule.onNodeWithText("3 day streak").assertIsDisplayed()
         composeTestRule.onNodeWithText("First Flow").assertIsDisplayed()
+    }
+
+    @Test
+    fun telemetrySettingsScreen_displaysTitleAndDescription() {
+        composeTestRule.setContent {
+            VibeCodingTheme {
+                TelemetrySettingsScreen()
+            }
+        }
+
+        composeTestRule.onNodeWithText("Telemetry").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Live development telemetry is opt-in and local-only. Enable the host agent to feed Git, Gradle, ADB, and AI events.").assertIsDisplayed()
     }
 
     @Test
