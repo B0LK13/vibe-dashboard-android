@@ -9,6 +9,7 @@ import com.vibecoding.android.data.local.entity.NoteEntity
 import com.vibecoding.android.data.local.entity.ObjectiveEntity
 import com.vibecoding.android.data.local.entity.ProjectEntity
 import com.vibecoding.android.data.local.entity.SessionEntity
+import com.vibecoding.android.data.local.entity.TelemetryEventEntity
 import com.vibecoding.android.domain.model.AiPrompt
 import com.vibecoding.android.domain.model.Blocker
 import com.vibecoding.android.domain.model.BlockerCategory
@@ -30,8 +31,11 @@ import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.ProjectStatus
 import com.vibecoding.android.domain.model.PromptStrategy
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetryEvent
+import com.vibecoding.android.domain.model.TelemetrySource
 import com.vibecoding.android.domain.model.VibeType
 import java.time.Duration
+import java.time.Instant
 
 fun SessionEntity.toDomain(): Session = Session(
     id = id,
@@ -251,4 +255,33 @@ fun Objective.toEntity(): ObjectiveEntity = ObjectiveEntity(
     completedAt = completedAt,
     createdAt = createdAt,
     updatedAt = updatedAt
+)
+
+fun TelemetryEventEntity.toDomain(): TelemetryEvent = TelemetryEvent(
+    id = id,
+    timestamp = Instant.ofEpochMilli(timestampEpochMillis),
+    source = TelemetrySource.valueOf(source),
+    type = type,
+    repoPath = repoPath,
+    projectId = projectId,
+    durationMs = durationMs,
+    status = status,
+    title = title,
+    summary = summary,
+    payloadJson = payloadJson
+)
+
+fun TelemetryEvent.toEntity(): TelemetryEventEntity = TelemetryEventEntity(
+    id = id,
+    timestampEpochMillis = timestamp.toEpochMilli(),
+    source = source.name,
+    type = type,
+    repoPath = repoPath,
+    projectId = projectId,
+    durationMs = durationMs,
+    status = status,
+    title = title,
+    summary = summary,
+    payloadJson = payloadJson,
+    processed = false
 )

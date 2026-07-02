@@ -13,6 +13,7 @@ import com.vibecoding.android.data.local.dao.PendingMutationDao
 import com.vibecoding.android.data.local.dao.ProjectDao
 import com.vibecoding.android.data.local.dao.RouterAnalyticsDao
 import com.vibecoding.android.data.local.dao.SessionDao
+import com.vibecoding.android.data.local.dao.TelemetryEventDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -64,4 +65,8 @@ object DatabaseModule {
 
     @Provides
     fun provideProjectDao(database: VibeDatabase): ProjectDao = database.projectDao()
+
+    @Provides
+    fun provideTelemetryEventDao(database: VibeDatabase): TelemetryEventDao =
+        database.telemetryEventDao()
 }
