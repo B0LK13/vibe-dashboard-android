@@ -15,33 +15,33 @@
 
 **Exit gate:** All P0/P1 gaps documented with acceptance criteria.
 
-## Phase B — Core Hardening
+## Phase B — Core Hardening (DONE)
 
-- [ ] Commit all uncommitted changes with a clean Git history.
-- [ ] Investigate and address R8 Kotlin metadata warnings.
-- [ ] Strengthen tracker lifecycle tests (timezone, wall-clock jumps).
-- [ ] Verify Room migration tests cover schemas 1–11.
-- [ ] Run `./gradlew lint` and fix critical issues.
+- [x] Commit all uncommitted changes with a clean Git history.
+- [x] Investigate and address R8 Kotlin metadata warnings.
+- [x] Strengthen tracker lifecycle tests (timezone, wall-clock jumps).
+- [x] Verify Room migration tests cover schemas 1–11.
+- [x] Run `./gradlew lint` and fix critical issues.
 
 **Exit gate:** `./gradlew test` passes; `./gradlew assembleRelease` succeeds with no unexplained warnings; migration tests pass; clean working tree.
 
-## Phase C — UI/UX & Accessibility Polish
+## Phase C — UI/UX & Accessibility Polish (DONE)
 
-- [ ] Ensure Journal screen has useful, testable behavior.
-- [ ] Ensure Vault screen has useful, testable behavior.
-- [ ] Add or strengthen Compose navigation tests.
-- [ ] Run accessibility review (touch targets, semantics, contrast).
+- [x] Ensure Journal screen has useful, testable behavior.
+- [x] Ensure Vault screen has useful, testable behavior.
+- [x] Add or strengthen Compose navigation tests.
+- [x] Run accessibility review (touch targets, semantics, contrast).
 
 **Exit gate:** All primary screens useful; Compose tests pass; accessibility lint clean.
 
-## Phase D — Release Pipeline & Physical Device QA
+## Phase D — Release Pipeline & Physical Device QA (DONE except device-only gates)
 
-- [ ] Build signed release APK.
-- [ ] Verify fresh install, upgrade, and data preservation.
-- [ ] Create `auto_verify.sh` script.
-- [ ] Create `pixel_dev_loop.sh` script (emulator/Pixel smoke test).
-- [ ] Run physical-device/emulator smoke test.
-- [ ] Finalize release notes and complete release checklist.
+- [x] Build signed release APK.
+- [ ] Verify fresh install, upgrade, and data preservation (device-only).
+- [x] Create `auto_verify.sh` script.
+- [x] Create `pixel_dev_loop.sh` script (emulator/Pixel smoke test).
+- [ ] Run physical-device/emulator smoke test (device-only).
+- [x] Finalize release notes and complete release checklist.
 
 **Exit gate:** Signed APK installs; data preserves on upgrade; release checklist complete; `EVIDENCE_LOG.md` contains device QA record.
 
