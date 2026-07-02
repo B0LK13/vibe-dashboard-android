@@ -332,7 +332,7 @@ git commit -m "feat(telemetry): add TelemetryEvent Room entity, DAO, and migrati
 - Consumes: `TelemetryEventDao`, `TelemetryEvent` mapper.
 - Produces: `TelemetryRepository` interface bound to `TelemetryRepositoryImpl`.
 
-- [ ] **Step 1: Write repository interface**
+- [x] **Step 1: Write repository interface**
 
 ```kotlin
 package com.vibecoding.android.domain.repository
@@ -352,7 +352,7 @@ interface TelemetryRepository {
 }
 ```
 
-- [ ] **Step 2: Write repository implementation**
+- [x] **Step 2: Write repository implementation**
 
 ```kotlin
 package com.vibecoding.android.data.repository
@@ -406,7 +406,7 @@ class TelemetryRepositoryImpl @Inject constructor(
 }
 ```
 
-- [ ] **Step 3: Bind in RepositoryModule**
+- [x] **Step 3: Bind in RepositoryModule**
 
 Add to `RepositoryModule`:
 
@@ -418,7 +418,7 @@ abstract fun bindTelemetryRepository(
 ): TelemetryRepository
 ```
 
-- [ ] **Step 4: Write unit test**
+- [x] **Step 4: Write unit test**
 
 ```kotlin
 package com.vibecoding.android.data.repository
@@ -472,7 +472,7 @@ class TelemetryRepositoryImplTest {
 }
 ```
 
-- [ ] **Step 5: Run unit tests**
+- [x] **Step 5: Run unit tests**
 
 ```bash
 ./gradlew :app:test --tests "com.vibecoding.android.data.repository.TelemetryRepositoryImplTest"
@@ -480,7 +480,7 @@ class TelemetryRepositoryImplTest {
 
 Expected: tests pass.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add app/src/main/java/com/vibecoding/android/domain/repository/TelemetryRepository.kt \

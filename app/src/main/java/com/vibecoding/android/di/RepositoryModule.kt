@@ -12,6 +12,7 @@ import com.vibecoding.android.data.repository.NoteRepositoryImpl
 import com.vibecoding.android.data.repository.ObjectiveRepositoryImpl
 import com.vibecoding.android.data.repository.ProjectRepositoryImpl
 import com.vibecoding.android.data.repository.SessionRepositoryImpl
+import com.vibecoding.android.data.repository.TelemetryRepositoryImpl
 import com.vibecoding.android.data.sync.PendingMutationRepositoryImpl
 import com.vibecoding.android.data.sync.RemoteSyncDataSource
 import com.vibecoding.android.data.sync.StubRemoteSyncDataSource
@@ -27,6 +28,7 @@ import com.vibecoding.android.domain.repository.ObjectiveRepository
 import com.vibecoding.android.domain.repository.PendingMutationRepository
 import com.vibecoding.android.domain.repository.ProjectRepository
 import com.vibecoding.android.domain.repository.SessionRepository
+import com.vibecoding.android.domain.repository.TelemetryRepository
 import com.vibecoding.android.domain.util.MonotonicClock
 import dagger.Binds
 import dagger.Module
@@ -121,4 +123,10 @@ abstract class RepositoryModule {
     abstract fun bindRemoteSyncDataSource(
         impl: StubRemoteSyncDataSource
     ): RemoteSyncDataSource
+
+    @Binds
+    @Singleton
+    abstract fun bindTelemetryRepository(
+        impl: TelemetryRepositoryImpl
+    ): TelemetryRepository
 }
