@@ -30,8 +30,11 @@ jobs:
       - name: Run lint
         run: ./gradlew lint --no-daemon
 
-      - name: Build debug APK
+      - name: Build debug APKs
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Build Wear OS debug APK
+        run: ./gradlew :wear:assembleDebug --no-daemon
 
       - name: Upload lint report
         if: failure()
