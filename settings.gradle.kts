@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "VibeCoding"
 include(":app")
+include(":wear")
