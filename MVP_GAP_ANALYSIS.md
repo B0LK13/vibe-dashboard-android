@@ -8,7 +8,7 @@
 | GAP-002 | R8 Kotlin metadata warnings | Warnings investigated; runtime behavior verified; no release crashes | B | done |
 | GAP-003 | Tracker lifecycle edge cases | Monotonic clock tests cover process death, sleep, timezone, wall-clock jumps | B | done |
 | GAP-004 | Room migration coverage | Migration tests exist for every exported schema (1–11); no destructive fallback in release | B | done |
-| GAP-005 | Physical-device/emulator QA | Smoke test passes for tracker, goals, navigation, haptics, backgrounding | D | partial: basic launch/monkey/reinstall verified; tracker/goals/haptics/widget pending explicit UI verification |
+| GAP-005 | Physical-device/emulator QA | Smoke test passes for tracker, goals, navigation, haptics, backgrounding | D | partial: launch/monkey/reinstall/navigation verified; tracker/goals/haptics/widget explicit verification pending |
 | GAP-006 | Signed release install/upgrade | Release APK installs fresh and upgrades while preserving data | D | done via shizuku_loop.sh |
 
 ## P1 — Should resolve before release

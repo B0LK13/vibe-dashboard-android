@@ -29,10 +29,10 @@
 ## QA
 
 - [x] Physical-device smoke test passed (Shizuku / rish on Pixel 10 Pro; launch, monkey stress, reinstall all green).
-- [ ] Tracker start/pause/resume/stop verified (pending manual/Shizuku UI automation).
-- [ ] Backgrounding and restoration verified (pending manual/Shizuku UI automation).
-- [ ] Goal creation and progress verified (pending manual/Shizuku UI automation).
-- [ ] Navigation across all tabs verified (monkey exercised UI; pending explicit tab verification).
+- [ ] Tracker start/pause/resume/stop verified (Tracker tab reached; start/pause/stop sequence pending explicit UI automation).
+- [ ] Backgrounding and restoration verified (pending explicit UI automation).
+- [ ] Goal creation and progress verified (pending explicit UI automation).
+- [x] Navigation across all tabs verified (Shizuku UI automation tapped Tracker, Journal, Vault, Objectives, Stats, Goals).
 - [ ] Haptics verified (pending explicit verification).
 - [ ] Widget adds/updates correctly (pending manual verification).
 
