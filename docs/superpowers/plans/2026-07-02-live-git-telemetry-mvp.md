@@ -1275,7 +1275,7 @@ git commit -m "feat(telemetry): add telemetry settings screen and navigation"
 - Consumes: local Git repository paths.
 - Produces: JSON envelopes sent via ADB broadcast.
 
-- [ ] **Step 1: Write the Git collector**
+- [x] **Step 1: Write the Git collector**
 
 ```python
 # scripts/telemetry-bridge/collectors/git_collector.py
@@ -1395,7 +1395,7 @@ def get_current_branch(repo_path: str) -> Optional[str]:
         return None
 ```
 
-- [ ] **Step 2: Write the bridge entry point**
+- [x] **Step 2: Write the bridge entry point**
 
 ```python
 # scripts/telemetry-bridge/bridge.py
@@ -1466,11 +1466,11 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 3: Write README**
+- [x] **Step 3: Write README**
 
 Create `scripts/telemetry-bridge/README.md` with setup, usage, privacy, and troubleshooting sections.
 
-- [ ] **Step 4: Dry-run against the project repo**
+- [x] **Step 4: Dry-run against the project repo**
 
 ```bash
 cd scripts/telemetry-bridge
@@ -1479,7 +1479,7 @@ python3 bridge.py --repo /root/projects/vibe-dashboard-android --dry-run
 
 Expected: prints JSON envelopes for recent commits with no errors.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/telemetry-bridge/
