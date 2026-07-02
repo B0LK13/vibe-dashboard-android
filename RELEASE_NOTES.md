@@ -71,6 +71,13 @@ For physical-device smoke testing:
 ./pixel_dev_loop.sh
 ```
 
+## 1.1.0 (Unreleased)
+
+- Added opt-in local-first live development telemetry.
+- Added host-side Git telemetry bridge (`scripts/telemetry-bridge/`).
+- Dashboard now shows commits today, files changed, and LOC from telemetry.
+- Added Telemetry settings screen.
+
 ## Support
 
 - Repository: https://github.com/obra/superpowers (plugin) / project-specific repo

@@ -1,8 +1,10 @@
 # Live Development Telemetry Design
 
-> **Status:** Draft for autonomous implementation  
+> **Status:** Implemented (MVP slice)  
 > **Date:** 2026-07-02  
-> **Scope:** Transform Vibe Dashboard Android from a manual session tracker into a local-first AI Developer Intelligence Platform by ingesting real development activity and updating Stats, Goals, Objectives, Morning Brief, and Knowledge Vault automatically.
+> **Scope:** Transform Vibe Dashboard Android from a manual session tracker into a local-first AI Developer Intelligence Platform by ingesting real development activity and updating Stats, Goals, Objectives, Morning Brief, and Knowledge Vault automatically.  
+> **MVP scope delivered:** Git telemetry ingestion, dashboard stats, telemetry settings UI, host-side bridge, unit tests.  
+> **Deferred to follow-up:** goal/objective auto-progress from telemetry, vault note auto-suggestions, Morning Brief enrichment, Gradle/ADB/AI collectors.
 
 ---
 

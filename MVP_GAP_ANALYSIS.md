@@ -26,13 +26,13 @@
 
 | ID | Gap | Acceptance Criteria | Phase | Status |
 |----|-----|---------------------|-------|--------|
-| GAP-020 | Telemetry data layer | `TelemetryEvent` domain model, Room entity/DAO, migration 11→12, repository, DI, migration test | E | open |
-| GAP-021 | Telemetry ingestion | Explicit broadcast receiver + WorkManager worker persist events from host agent | E | open |
-| GAP-022 | Git host agent | `scripts/telemetry-bridge/bridge.py` detects commits and sends valid envelopes | E | open |
-| GAP-023 | Stats from telemetry | Dashboard shows commits today, files changed, and LOC from telemetry | E | open |
-| GAP-024 | Goals from telemetry | Daily commit goal auto-progresses from Git events | E | open |
-| GAP-025 | Telemetry settings UI | Opt-in toggle, source toggles, repo path config, Compose UI test | E | open |
-| GAP-026 | Telemetry tests | Unit tests for aggregates/processing, broadcast instrumentation test, host-agent dry-run test | E | open |
+| GAP-020 | Telemetry data layer | `TelemetryEvent` domain model, Room entity/DAO, migration 11→12, repository, DI, migration test | E | done |
+| GAP-021 | Telemetry ingestion | Explicit broadcast receiver + WorkManager worker persist events from host agent | E | done |
+| GAP-022 | Git host agent | `scripts/telemetry-bridge/bridge.py` detects commits and sends valid envelopes | E | done |
+| GAP-023 | Stats from telemetry | Dashboard shows commits today, files changed, and LOC from telemetry | E | done |
+| GAP-024 | Goals from telemetry | Daily commit goal auto-progresses from Git events | E | deferred; not implemented in this slice |
+| GAP-025 | Telemetry settings UI | Opt-in toggle, source toggles, repo path config, Compose UI test | E | done |
+| GAP-026 | Telemetry tests | Unit tests for aggregates/processing, broadcast instrumentation test, host-agent dry-run test | E | partial: unit tests pass; connected/broadcast instrumentation test not run (no device) |
 
 ## P2 — Nice to have
 
