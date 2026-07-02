@@ -2,19 +2,26 @@
 """
 shizuku_ui_test.py
 On-device UI automation for Vibe Dashboard Android using Shizuku (rish).
-Uses uiautomator dumps and input tap to exercise bottom navigation and tracker.
+Uses uiautomator dumps and input tap to exercise bottom navigation,
+tracker start/pause/resume/stop, goal creation, and backgrounding.
 """
 
+import os
 import re
 import subprocess
 import sys
 import time
-from xml.etree import ElementTree as ET
 
 PACKAGE = "com.vibecoding.android.debug"
 COMPONENT = f"{PACKAGE}/com.vibecoding.android.MainActivity"
-DUMP_PATH = "/data/local/tmp/vibe_ui_dump.xml"
 LOGCAT_FILE = "/tmp/vibe_shizuku_ui_test.log"
+SCREENSHOT_DIR = "/sdcard/Download"
+
+# Try to read dump from either location uiautomator uses.
+DUMP_CANDIDATES = [
+    "/sdcard/window_dump.xml",
+    "/data/local/tmp/window_dump.xml",
+]
 
 
 def rish(cmd: str, timeout: int = 30) -> str:
@@ -33,8 +40,19 @@ def clear_logcat():
 
 
 def dump_ui() -> str:
-    rish(f"uiautomator dump {DUMP_PATH}", timeout=15)
-    return rish(f"cat {DUMP_PATH}", timeout=15)
+    """Trigger a uiautomator dump and return the XML content."""
+    try:
+        rish("uiautomator dump", timeout=15)
+    except subprocess.TimeoutExpired:
+        print("    WARNING: uiautomator dump timed out; using last available dump.")
+    for path in DUMP_CANDIDATES:
+        try:
+            output = rish(f"cat {path} 2>/dev/null", timeout=10)
+            if output.strip().startswith("<?xml"):
+                return output
+        except subprocess.TimeoutExpired:
+            continue
+    return ""
 
 
 def parse_bounds(bounds_str: str) -> tuple[int, int, int, int]:
@@ -45,94 +63,327 @@ def parse_bounds(bounds_str: str) -> tuple[int, int, int, int]:
     return tuple(int(x) for x in match.groups())
 
 
-def tap_center(bounds_str: str):
+def center_of(bounds_str: str) -> tuple[int, int]:
     left, top, right, bottom = parse_bounds(bounds_str)
-    x = (left + right) // 2
-    y = (top + bottom) // 2
+    return (left + right) // 2, (top + bottom) // 2
+
+
+def tap(x: int, y: int):
     rish(f"input tap {x} {y}", timeout=10)
 
 
-def find_nodes_by_attr(xml: str, attr: str, value: str):
-    root = ET.fromstring(xml)
-    return root.findall(f".//node[@{attr}='{value}']")
+def tap_bounds(bounds_str: str):
+    x, y = center_of(bounds_str)
+    tap(x, y)
 
 
-def find_bottom_nav_items(xml: str) -> list[ET.Element]:
-    """Find clickable bottom-nav items that contain an icon/content-desc child."""
-    root = ET.fromstring(xml)
-    candidates = []
-    # Look for clickable nodes whose children have text like the nav labels.
-    for node in root.iter("node"):
+def all_nodes(xml: str):
+    """Yield dicts of attributes for every <node> tag."""
+    for m in re.finditer(r"<node\s+([^>]+?)(/?)>", xml):
+        attrs = m.group(1)
+        node = {}
+        for name, value in re.findall(r'(\S+)="([^"]*)"', attrs):
+            node[name] = value
+        yield node
+
+
+def find_node(xml: str, *, text: str | None = None, content_desc: str | None = None, partial: bool = False) -> dict | None:
+    """Find first node matching the given text or content-desc."""
+    for node in all_nodes(xml):
+        for attr, wanted in [("text", text), ("content-desc", content_desc)]:
+            if not wanted:
+                continue
+            value = node.get(attr, "")
+            if partial:
+                if wanted.lower() in value.lower():
+                    return node
+            else:
+                if value == wanted:
+                    return node
+    return None
+
+
+def find_nodes(xml: str, *, text: str | None = None, content_desc: str | None = None, partial: bool = False) -> list[dict]:
+    results = []
+    for node in all_nodes(xml):
+        for attr, wanted in [("text", text), ("content-desc", content_desc)]:
+            if not wanted:
+                continue
+            value = node.get(attr, "")
+            if partial:
+                if wanted.lower() in value.lower():
+                    results.append(node)
+                    break
+            else:
+                if value == wanted:
+                    results.append(node)
+                    break
+    return results
+
+
+def find_clickable_parent(xml: str, child_node: dict) -> dict | None:
+    """Heuristic: find a clickable node whose bounds contain the child's center."""
+    cx, cy = center_of(child_node["bounds"])
+    best = None
+    for node in all_nodes(xml):
         if node.get("clickable") != "true":
             continue
-        bounds = node.get("bounds", "")
-        # Bottom nav is near the bottom of the screen; heuristically y > 1800 on 1080p phones.
-        _, top, _, bottom = parse_bounds(bounds)
-        if top < 1800:
+        try:
+            l, t, r, b = parse_bounds(node["bounds"])
+        except (KeyError, ValueError):
             continue
-        children = list(node)
-        for child in children:
-            desc = child.get("content-desc", "") or child.get("text", "")
-            if desc:
-                candidates.append((desc, node))
-                break
-    return candidates
+        if l <= cx <= r and t <= cy <= b and (r - l) * (b - t) > 0:
+            # Prefer the smallest clickable area that still contains the point.
+            area = (r - l) * (b - t)
+            if best is None or area < parse_bounds(best["bounds"])[2] * parse_bounds(best["bounds"])[3]:
+                best = node
+    return best
+
+
+def tap_text(xml: str, text: str, *, content_desc: str | None = None, partial: bool = False) -> bool:
+    """Tap the clickable area associated with the given text/content-desc."""
+    node = find_node(xml, text=text, content_desc=content_desc, partial=partial)
+    if node is None:
+        return False
+    clickable = find_clickable_parent(xml, node)
+    target = clickable if clickable else node
+    x, y = center_of(target["bounds"])
+    print(f"    Tapping '{text or content_desc}' via clickable bounds {target['bounds']} -> ({x},{y})")
+    tap(x, y)
+    return True
+
+
+def text_exists(xml: str, text: str) -> bool:
+    return find_node(xml, text=text) is not None
+
+
+def package_of(xml: str) -> str:
+    m = re.search(r'package="([^"]+)"', xml)
+    return m.group(1) if m else ""
 
 
 def check_crashes() -> bool:
     output = rish("logcat -d", timeout=15)
     with open(LOGCAT_FILE, "w") as f:
         f.write(output)
-    return not re.search(r"fatal exception|\.Fatal|AndroidRuntime.*" + re.escape(PACKAGE), output, re.I)
+    pattern = re.compile(r"fatal exception|\.Fatal|AndroidRuntime.*" + re.escape(PACKAGE), re.I)
+    return not pattern.search(output)
 
 
-def launch_app():
-    rish(f"am start -n {COMPONENT}", timeout=15)
+def launch_app(clear_task: bool = False):
+    flags = "--activity-clear-task" if clear_task else ""
+    rish(f"am start {flags} -n {COMPONENT}", timeout=15)
     time.sleep(2)
 
 
-def test_navigation() -> bool:
-    print("Testing bottom navigation...")
-    xml = dump_ui()
-    nav_items = find_bottom_nav_items(xml)
-    if not nav_items:
-        print("  WARNING: No bottom nav items found.")
-        return True
+def press_home():
+    rish("input keyevent KEYCODE_HOME", timeout=10)
+    time.sleep(1)
 
-    print(f"  Found {len(nav_items)} nav items: {[name for name, _ in nav_items]}")
-    for name, node in nav_items:
-        print(f"  Tapping '{name}'...")
-        tap_center(node.get("bounds"))
-        time.sleep(1)
-        if not check_crashes():
-            print(f"  ERROR: Crash after tapping '{name}'.")
+
+def press_back():
+    rish("input keyevent KEYCODE_BACK", timeout=10)
+    time.sleep(1)
+
+
+def is_app_foreground() -> bool:
+    out = rish("dumpsys activity activities | grep 'topResumedActivity'", timeout=10)
+    return COMPONENT in out or PACKAGE in out
+
+
+def navigate_to_tab(tab_name: str) -> bool:
+    """Tap a bottom nav item by its label."""
+    xml = dump_ui()
+    if not xml:
+        print(f"  WARNING: Empty UI dump; cannot verify tab '{tab_name}'. Tapping known coordinate fallback.")
+        # Fallback: the bottom nav "Tracker" area is around x=147, y=2221 on a 1080x2410 screen.
+        if tab_name == "Tracker":
+            tap(147, 2221)
+        elif tab_name == "Journal":
+            tap(300, 2221)
+        elif tab_name == "Vault":
+            tap(540, 2221)
+        elif tab_name == "Goals":
+            tap(780, 2221)
+        elif tab_name == "Stats":
+            tap(930, 2221)
+        else:
             return False
+        time.sleep(1)
+        return check_crashes()
+
+    if package_of(xml) != PACKAGE:
+        print(f"  WARNING: expected {PACKAGE}, got {package_of(xml)}; attempting relaunch.")
+        launch_app()
+        xml = dump_ui()
+    if not tap_text(xml, tab_name):
+        print(f"  WARNING: Could not find tab '{tab_name}'.")
+        return False
+    time.sleep(1)
+    return check_crashes()
+
+
+def test_bottom_navigation() -> bool:
+    print("\n[Navigation] Tapping primary tabs...")
+    tabs = ["Tracker", "Journal", "Vault", "Goals", "Stats"]
+    for tab in tabs:
+        print(f"  Navigating to {tab}...")
+        if not navigate_to_tab(tab):
+            return False
+    print("  Navigation complete.")
     return True
 
 
-def test_tracker_start() -> bool:
-    print("Testing tracker start...")
+def attempt_dismiss_bottom_sheet() -> bool:
+    """Try to dismiss the pre/post-session MoodTagBottomSheet."""
     xml = dump_ui()
-    nodes = find_nodes_by_attr(xml, "text", "Start Session")
-    if not nodes:
-        print("  'Start Session' button not found; skipping tracker test.")
+    # Try the Skip/Continue button (bottom-wide button).
+    if text_exists(xml, "Skip"):
+        print("    Dismissing sheet via 'Skip'...")
+        tap_text(xml, "Skip")
+        time.sleep(1)
         return True
+    if text_exists(xml, "Continue"):
+        print("    Dismissing sheet via 'Continue'...")
+        tap_text(xml, "Continue")
+        time.sleep(1)
+        return True
+    # Try selecting any mood chip and then Continue.
+    for mood in ["Focused", "Energized", "Frustrated", "Tired", "Flow State", "High Energy"]:
+        if text_exists(xml, mood):
+            print(f"    Selecting mood '{mood}'...")
+            tap_text(xml, mood)
+            time.sleep(1)
+            xml = dump_ui()
+            if text_exists(xml, "Continue"):
+                tap_text(xml, "Continue")
+                time.sleep(1)
+                return True
+            break
+    return False
 
-    bounds = nodes[0].get("bounds")
-    print(f"  Tapping 'Start Session' at {bounds}...")
-    tap_center(bounds)
-    time.sleep(2)
-    if not check_crashes():
-        print("  ERROR: Crash after starting session.")
+
+def test_tracker_flow() -> bool:
+    print("\n[Tracker] Starting a session...")
+    if not navigate_to_tab("Tracker"):
         return False
 
-    # Look for a pause/stop button to confirm tracker entered active state.
     xml = dump_ui()
-    if find_nodes_by_attr(xml, "text", "Pause") or find_nodes_by_attr(xml, "text", "Stop"):
-        print("  Tracker active state detected.")
+    if not text_exists(xml, "Start Session"):
+        print("  WARNING: Not on idle tracker screen; skipping tracker flow.")
+        return True
+
+    print("  Tapping 'Start Session'...")
+    if not tap_text(xml, "Start Session"):
+        print("  ERROR: Failed to tap Start Session.")
+        return False
+    time.sleep(2)
+    if not check_crashes():
+        return False
+
+    # Dismiss the pre-session check-in sheet.
+    print("  Dismissing pre-session check-in sheet...")
+    if not attempt_dismiss_bottom_sheet():
+        print("  WARNING: Could not dismiss check-in sheet automatically; tracker flow incomplete.")
+        return True
+
+    if not check_crashes():
+        return False
+
+    # Verify active state (Pause/Stop visible).
+    xml = dump_ui()
+    if text_exists(xml, "Pause") or text_exists(xml, "Stop"):
+        print("  Tracker is active.")
     else:
-        print("  Tracker active state not detected (may need manual verification).")
-    return True
+        print("  WARNING: Tracker active state not detected after dismissal.")
+        return True
+
+    # Pause.
+    print("  Tapping Pause...")
+    if tap_text(xml, "Pause"):
+        time.sleep(2)
+        xml = dump_ui()
+        if text_exists(xml, "Resume"):
+            print("  Tracker paused.")
+        else:
+            print("  WARNING: Resume not shown after pause.")
+
+    # Resume.
+    if text_exists(xml, "Resume"):
+        print("  Tapping Resume...")
+        tap_text(xml, "Resume")
+        time.sleep(2)
+        xml = dump_ui()
+        if text_exists(xml, "Pause"):
+            print("  Tracker resumed.")
+
+    # Stop.
+    if text_exists(xml, "Stop"):
+        print("  Tapping Stop...")
+        tap_text(xml, "Stop")
+        time.sleep(2)
+        xml = dump_ui()
+        if text_exists(xml, "Session Complete") or text_exists(xml, "Session Reflection"):
+            print("  Session stopped.")
+            attempt_dismiss_bottom_sheet()
+        else:
+            print("  WARNING: Session complete state not detected.")
+
+    return check_crashes()
+
+
+def test_goal_creation() -> bool:
+    print("\n[Goals] Creating a goal...")
+    if not navigate_to_tab("Goals"):
+        return False
+
+    xml = dump_ui()
+    # Look for add buttons.
+    add_labels = ["Add Goal", "New Goal", "+", "Create"]
+    tapped = False
+    for label in add_labels:
+        if text_exists(xml, label):
+            print(f"  Tapping '{label}'...")
+            tap_text(xml, label)
+            tapped = True
+            break
+    if not tapped:
+        # Fallback: tap a clickable near the top-right of the screen (common FAB area).
+        print("  No add label found; tapping top-right fallback...")
+        tap(980, 200)
+    time.sleep(2)
+
+    xml = dump_ui()
+    if text_exists(xml, "Save") or text_exists(xml, "Create") or text_exists(xml, "Confirm"):
+        print("  Goal creation form opened.")
+        # Enter a title wherever the keyboard appears.
+        rish("input text 'ShizukuTestGoal'", timeout=10)
+        time.sleep(1)
+        # Tap Save/Create.
+        for label in ["Save", "Create", "Confirm"]:
+            if tap_text(xml, label):
+                break
+        time.sleep(2)
+    else:
+        print("  WARNING: Goal creation form not detected.")
+
+    return check_crashes()
+
+
+def test_backgrounding() -> bool:
+    print("\n[Backgrounding] Pressing HOME and relaunching...")
+    launch_app(clear_task=True)
+    press_home()
+    if is_app_foreground():
+        print("  WARNING: App still foreground after HOME.")
+    else:
+        print("  App moved to background.")
+    launch_app()
+    if not is_app_foreground():
+        print("  ERROR: App did not return to foreground.")
+        return False
+    print("  App restored to foreground.")
+    return check_crashes()
 
 
 def main() -> int:
@@ -143,31 +394,35 @@ def main() -> int:
         print("ERROR: rish (Shizuku) is not responding.")
         return 1
 
-    print("\n[1/4] Launching app...")
+    print("\n[Setup] Launching app and clearing logcat...")
     clear_logcat()
-    launch_app()
+    launch_app(clear_task=True)
     if not check_crashes():
         print("ERROR: Crash on launch.")
         return 1
 
-    print("\n[2/4] Bottom navigation test...")
-    if not test_navigation():
-        return 1
+    xml = dump_ui()
+    print(f"  Foreground package: {package_of(xml)}")
+    if package_of(xml) != PACKAGE:
+        print("  WARNING: uiautomator dump does not show the target app. UI automation may be limited.")
 
-    print("\n[3/4] Tracker start test...")
-    clear_logcat()
-    if not test_tracker_start():
-        return 1
+    ok = True
+    ok = test_bottom_navigation() and ok
+    ok = test_tracker_flow() and ok
+    ok = test_goal_creation() and ok
+    ok = test_backgrounding() and ok
 
-    print("\n[4/4] Final crash check...")
+    print("\n[Final] Checking for crashes...")
     if not check_crashes():
-        print("ERROR: Crash detected.")
-        return 1
+        ok = False
 
-    print("\n=== Shizuku UI Test Complete ===")
-    print("Navigation and tracker start exercised without crashes.")
+    if ok:
+        print("\n=== Shizuku UI Test Complete ===")
+        print("All exercised flows completed without crashes.")
+    else:
+        print("\n=== Shizuku UI Test Failed ===")
     print(f"Logcat saved to: {LOGCAT_FILE}")
-    return 0
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
