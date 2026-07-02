@@ -64,6 +64,24 @@ This file records objective verification evidence for the autonomous development
 | 2026-07-02 | RELEASE_CHECKLIST updated | All resolvable items checked; device-only items noted | pass |
 | 2026-07-02 | Git working tree clean | `git status` returns no output | pass |
 
+## Telemetry MVP
+
+| Date | Claim | Evidence | Status |
+|------|-------|----------|--------|
+| 2026-07-02 | Telemetry domain model created | `TelemetrySource.kt`, `TelemetryEvent.kt` | pass |
+| 2026-07-02 | Room entity, DAO, and migration 11→12 created | `TelemetryEventEntity.kt`, `TelemetryEventDao.kt`, `MIGRATION_11_12.kt`, schema 12 exported | pass |
+| 2026-07-02 | Telemetry repository and DI binding created | `TelemetryRepository.kt`, `TelemetryRepositoryImpl.kt`, `RepositoryModule` binding, unit test passes | pass |
+| 2026-07-02 | Log telemetry use case with deduplication created | `LogTelemetryEventUseCase.kt`, unit test passes | pass |
+| 2026-07-02 | Broadcast ingestion implemented | `TelemetryBroadcastReceiver`, `ProcessTelemetryEventWorker`, `TelemetryEventProcessor`, manifest registration, processor unit test passes | pass |
+| 2026-07-02 | Telemetry summary aggregates created | `TelemetrySummary.kt`, `GetTelemetrySummaryUseCase.kt`, unit test passes | pass |
+| 2026-07-02 | Dashboard wired to telemetry summary | `DashboardViewModel` refreshes summary, `DashboardScreen` renders telemetry card, ViewModel test passes | pass |
+| 2026-07-02 | Telemetry settings screen and navigation added | `TelemetrySettingsScreen`, `TelemetrySettingsViewModel`, `Screen.Telemetry`, bottom-bar item, Compose content test | pass |
+| 2026-07-02 | Host-side Git telemetry bridge created | `scripts/telemetry-bridge/bridge.py`, `collectors/git_collector.py`, README; dry-run prints valid envelopes | pass |
+| 2026-07-02 | Unit tests pass | `./gradlew :app:test` BUILD SUCCESSFUL | pass |
+| 2026-07-02 | Debug build succeeds | `./gradlew :app:assembleDebug` BUILD SUCCESSFUL | pass |
+| 2026-07-02 | Migration test available | `MigrationTest.migrate11To12()` added; instrumentation run pending connected device | pending |
+| 2026-07-02 | Connected Android tests available | `ComposeContentTests` updated; run pending connected device | pending |
+
 ## Device-Only Gates
 
 | Date | Claim | Evidence | Status |

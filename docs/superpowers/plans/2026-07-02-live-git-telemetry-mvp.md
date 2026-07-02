@@ -1495,7 +1495,7 @@ git commit -m "feat(telemetry): add host-side Git telemetry bridge"
 - Modify: `RELEASE_NOTES.md`
 - Modify: `EVIDENCE_LOG.md`
 
-- [ ] **Step 1: Run full verification pipeline**
+- [x] **Step 1: Run full verification pipeline**
 
 ```bash
 ./gradlew :app:test
@@ -1506,7 +1506,7 @@ git commit -m "feat(telemetry): add host-side Git telemetry bridge"
 
 Expected: unit tests pass; lint passes or only has documented non-blocking warnings; both APKs build.
 
-- [ ] **Step 2: Update release notes**
+- [x] **Step 2: Update release notes**
 
 Append to `RELEASE_NOTES.md`:
 
@@ -1519,11 +1519,11 @@ Append to `RELEASE_NOTES.md`:
 - Added Telemetry settings screen.
 ```
 
-- [ ] **Step 3: Update evidence log**
+- [x] **Step 3: Update evidence log**
 
 Add a dated entry to `EVIDENCE_LOG.md` noting that the telemetry data layer, ingestion, and Git host agent are implemented and verified.
 
-- [ ] **Step 4: Final commit and push**
+- [x] **Step 4: Final commit and push**
 
 ```bash
 git add docs/superpowers/specs/2026-07-02-live-dev-telemetry-design.md \

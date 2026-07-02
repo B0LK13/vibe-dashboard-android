@@ -1,4 +1,18 @@
-# Release Notes — Vibe Dashboard Android 1.0.0
+# Release Notes — Vibe Dashboard Android
+
+## 1.1.0 (Unreleased)
+
+### Live Development Telemetry (opt-in, local-only)
+
+- Added local-first telemetry core: `TelemetryEvent` domain model, Room entity, DAO, migration 11→12, repository, and DI wiring.
+- Added `LogTelemetryEventUseCase` with duplicate suppression.
+- Added ADB broadcast ingestion: `TelemetryBroadcastReceiver`, `ProcessTelemetryEventWorker`, and `TelemetryEventProcessor`.
+- Added `GetTelemetrySummaryUseCase` to aggregate daily Git commits, files changed, insertions, and deletions.
+- Dashboard now shows a "Today from telemetry" card with commits, files changed, +LOC, and -LOC.
+- Added Telemetry settings screen and bottom-navigation entry.
+- Added host-side Git telemetry bridge (`scripts/telemetry-bridge/`) that polls Git repos and sends normalized JSON envelopes to the app.
+
+## 1.0.0
 
 ## Overview
 
