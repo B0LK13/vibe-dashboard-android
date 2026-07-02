@@ -8,6 +8,7 @@ import com.vibecoding.android.domain.model.ProductivityScore
 import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.ProjectStatus
 import com.vibecoding.android.domain.model.Session
+import com.vibecoding.android.domain.model.TelemetrySummary
 import com.vibecoding.android.domain.model.VibeType
 import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.domain.repository.InsightRepository
@@ -20,6 +21,7 @@ import com.vibecoding.android.domain.usecase.ExportDataUseCase
 import com.vibecoding.android.domain.usecase.ExportResult
 import com.vibecoding.android.domain.usecase.GenerateMorningBriefUseCase
 import com.vibecoding.android.domain.usecase.GetProjectObjectiveSummaryUseCase
+import com.vibecoding.android.domain.usecase.GetTelemetrySummaryUseCase
 import com.vibecoding.android.domain.usecase.GetWeeklyTrendsUseCase
 import com.vibecoding.android.domain.usecase.MarkMorningBriefShownUseCase
 import com.vibecoding.android.domain.usecase.ObjectiveSummary
@@ -66,6 +68,7 @@ class DashboardViewModelTest {
     private val exportDataUseCase: ExportDataUseCase = mockk(relaxed = true)
     private val getProjectObjectiveSummaryUseCase: GetProjectObjectiveSummaryUseCase = mockk(relaxed = true)
     private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase = mockk(relaxed = true)
+    private val getTelemetrySummaryUseCase: GetTelemetrySummaryUseCase = mockk(relaxed = true)
 
     @Before
     fun setup() {
@@ -114,7 +117,8 @@ class DashboardViewModelTest {
             markMorningBriefShownUseCase = markMorningBriefShownUseCase,
             exportDataUseCase = exportDataUseCase,
             getProjectObjectiveSummaryUseCase = getProjectObjectiveSummaryUseCase,
-            getWeeklyTrendsUseCase = getWeeklyTrendsUseCase
+            getWeeklyTrendsUseCase = getWeeklyTrendsUseCase,
+            getTelemetrySummaryUseCase = getTelemetrySummaryUseCase
         )
     }
 
@@ -224,6 +228,37 @@ class DashboardViewModelTest {
         advanceUntilIdle()
 
         io.mockk.coVerify { insightRepository.markAsRead(insight) }
+    }
+
+    @Test
+    fun `loadDashboard refreshes telemetry summary`() = runTest(testDispatcher) {
+        val expectedSummary = TelemetrySummary(
+            date = LocalDate.now(),
+            commitsToday = 5,
+            filesChangedToday = 12,
+            insertionsToday = 240,
+            deletionsToday = 42,
+            buildsSucceededToday = 3,
+            buildsFailedToday = 1,
+            deploysToday = 2,
+            aiPromptsToday = 8
+        )
+        coEvery { getTelemetrySummaryUseCase.forDate() } returns expectedSummary
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(expectedSummary, viewModel.uiState.value.telemetrySummary)
+    }
+
+    @Test
+    fun `loadDashboard ignores telemetry summary failure`() = runTest(testDispatcher) {
+        coEvery { getTelemetrySummaryUseCase.forDate() } throws RuntimeException("telemetry unavailable")
+
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.telemetrySummary)
     }
 
     private fun sampleSession(

@@ -19,6 +19,7 @@ import com.vibecoding.android.domain.usecase.ExportDataUseCase
 import com.vibecoding.android.domain.usecase.ExportResult
 import com.vibecoding.android.domain.usecase.GenerateMorningBriefUseCase
 import com.vibecoding.android.domain.usecase.GetProjectObjectiveSummaryUseCase
+import com.vibecoding.android.domain.usecase.GetTelemetrySummaryUseCase
 import com.vibecoding.android.domain.usecase.GetWeeklyTrendsUseCase
 import com.vibecoding.android.domain.usecase.MarkMorningBriefShownUseCase
 import com.vibecoding.android.domain.usecase.ObjectiveSummary
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
@@ -102,6 +104,7 @@ data class DashboardUiState(
         byStatus = emptyMap(),
         completionPercentage = 0f
     ),
+    val telemetrySummary: com.vibecoding.android.domain.model.TelemetrySummary? = null,
     val errorMessage: String? = null
 )
 
@@ -119,7 +122,8 @@ class DashboardViewModel @Inject constructor(
     private val markMorningBriefShownUseCase: MarkMorningBriefShownUseCase,
     private val exportDataUseCase: ExportDataUseCase,
     private val getProjectObjectiveSummaryUseCase: GetProjectObjectiveSummaryUseCase,
-    private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase
+    private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase,
+    private val getTelemetrySummaryUseCase: GetTelemetrySummaryUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
@@ -261,6 +265,15 @@ class DashboardViewModel @Inject constructor(
         val vibeMood = computeVibeMoodData(endedSessions)
         val summary = computeProductivitySummary(endedSessions)
         val insights = insightRepository.getUnreadInsightsStream(5).first()
+
+        viewModelScope.launch {
+            val telemetrySummary = try {
+                getTelemetrySummaryUseCase.forDate()
+            } catch (_: Exception) {
+                null
+            }
+            _uiState.update { it.copy(telemetrySummary = telemetrySummary) }
+        }
 
         return _uiState.value.copy(
             isLoading = false,
