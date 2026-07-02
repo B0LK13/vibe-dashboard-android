@@ -6,6 +6,7 @@ Uses uiautomator dumps and input tap to exercise bottom navigation,
 tracker start/pause/resume/stop, goal creation, and backgrounding.
 """
 
+import atexit
 import os
 import re
 import subprocess
@@ -16,6 +17,9 @@ PACKAGE = "com.vibecoding.android.debug"
 COMPONENT = f"{PACKAGE}/com.vibecoding.android.MainActivity"
 LOGCAT_FILE = "/tmp/vibe_shizuku_ui_test.log"
 SCREENSHOT_DIR = "/sdcard/Download"
+
+# Saved at start and restored at exit.
+_original_screen_timeout: str | None = None
 
 # Try to read dump from either location uiautomator uses.
 DUMP_CANDIDATES = [
@@ -41,10 +45,12 @@ def clear_logcat():
 
 def dump_ui() -> str:
     """Trigger a uiautomator dump and return the XML content."""
+    wake_screen()
     try:
         rish("uiautomator dump", timeout=15)
     except subprocess.TimeoutExpired:
         print("    WARNING: uiautomator dump timed out; using last available dump.")
+    wake_screen()
     for path in DUMP_CANDIDATES:
         try:
             output = rish(f"cat {path} 2>/dev/null", timeout=10)
@@ -69,6 +75,7 @@ def center_of(bounds_str: str) -> tuple[int, int]:
 
 
 def tap(x: int, y: int):
+    wake_screen()
     rish(f"input tap {x} {y}", timeout=10)
 
 
@@ -170,10 +177,38 @@ def check_crashes() -> bool:
     return not pattern.search(output)
 
 
+def wake_screen():
+    """Ensure the screen is awake so uiautomator can capture the window."""
+    rish("input keyevent KEYCODE_WAKEUP", timeout=10)
+    time.sleep(0.5)
+
+
+def clear_app_data():
+    """Clear app data to ensure a clean state for the tracker flow."""
+    print("  Clearing app data for a clean tracker state...")
+    rish(f"pm clear {PACKAGE}", timeout=15)
+    time.sleep(1)
+
+
+def keep_screen_awake():
+    """Extend screen timeout so the screen doesn't sleep during the test."""
+    global _original_screen_timeout
+    out = rish("settings get system screen_off_timeout", timeout=10).strip()
+    if out and out != "null":
+        _original_screen_timeout = out
+    rish("settings put system screen_off_timeout 120000", timeout=10)
+
+
+def restore_screen_timeout():
+    if _original_screen_timeout is not None:
+        rish(f"settings put system screen_off_timeout {_original_screen_timeout}", timeout=10)
+
+
 def launch_app(clear_task: bool = False):
+    wake_screen()
     flags = "--activity-clear-task" if clear_task else ""
     rish(f"am start {flags} -n {COMPONENT}", timeout=15)
-    time.sleep(2)
+    time.sleep(3)
 
 
 def press_home():
@@ -240,27 +275,31 @@ def attempt_dismiss_bottom_sheet() -> bool:
     # Try the Skip/Continue button (bottom-wide button).
     if text_exists(xml, "Skip"):
         print("    Dismissing sheet via 'Skip'...")
-        tap_text(xml, "Skip")
-        time.sleep(1)
-        return True
+        if tap_text(xml, "Skip"):
+            time.sleep(1)
+            return True
     if text_exists(xml, "Continue"):
         print("    Dismissing sheet via 'Continue'...")
-        tap_text(xml, "Continue")
-        time.sleep(1)
-        return True
+        if tap_text(xml, "Continue"):
+            time.sleep(1)
+            return True
     # Try selecting any mood chip and then Continue.
     for mood in ["Focused", "Energized", "Frustrated", "Tired", "Flow State", "High Energy"]:
         if text_exists(xml, mood):
             print(f"    Selecting mood '{mood}'...")
-            tap_text(xml, mood)
-            time.sleep(1)
-            xml = dump_ui()
-            if text_exists(xml, "Continue"):
-                tap_text(xml, "Continue")
+            if tap_text(xml, mood):
                 time.sleep(1)
-                return True
+                xml = dump_ui()
+                if text_exists(xml, "Continue"):
+                    tap_text(xml, "Continue")
+                    time.sleep(1)
+                    return True
             break
-    return False
+    # Fallback: tap the scrim area above the sheet to dismiss.
+    print("    Dismissing sheet via scrim tap...")
+    tap(540, 500)
+    time.sleep(1)
+    return True
 
 
 def test_tracker_flow() -> bool:
@@ -268,34 +307,43 @@ def test_tracker_flow() -> bool:
     if not navigate_to_tab("Tracker"):
         return False
 
+    # If a previous session is active, stop it first.
     xml = dump_ui()
+    if text_exists(xml, "Pause") and text_exists(xml, "Stop"):
+        print("  An existing session is active; stopping it...")
+        tap_text(xml, "Stop")
+        time.sleep(2)
+        attempt_dismiss_bottom_sheet()
+        xml = dump_ui()
+
     if not text_exists(xml, "Start Session"):
         print("  WARNING: Not on idle tracker screen; skipping tracker flow.")
         return True
 
-    print("  Tapping 'Start Session'...")
-    if not tap_text(xml, "Start Session"):
-        print("  ERROR: Failed to tap Start Session.")
-        return False
-    time.sleep(2)
-    if not check_crashes():
-        return False
+    for attempt in range(1, 4):
+        print(f"  Attempt {attempt}: tapping 'Start Session'...")
+        xml = dump_ui()
+        if not tap_text(xml, "Start Session"):
+            print("  ERROR: Failed to tap Start Session.")
+            return False
+        time.sleep(2)
+        if not check_crashes():
+            return False
 
-    # Dismiss the pre-session check-in sheet.
-    print("  Dismissing pre-session check-in sheet...")
-    if not attempt_dismiss_bottom_sheet():
-        print("  WARNING: Could not dismiss check-in sheet automatically; tracker flow incomplete.")
-        return True
+        # Dismiss the pre-session check-in sheet.
+        print("  Dismissing pre-session check-in sheet...")
+        attempt_dismiss_bottom_sheet()
+        if not check_crashes():
+            return False
 
-    if not check_crashes():
-        return False
-
-    # Verify active state (Pause/Stop visible).
-    xml = dump_ui()
-    if text_exists(xml, "Pause") or text_exists(xml, "Stop"):
-        print("  Tracker is active.")
+        # Verify active state (Pause/Stop visible).
+        xml = dump_ui()
+        if text_exists(xml, "Pause") or text_exists(xml, "Stop"):
+            print("  Tracker is active.")
+            break
+        print("  Tracker not active after dismissal; retrying...")
     else:
-        print("  WARNING: Tracker active state not detected after dismissal.")
+        print("  WARNING: Could not start tracker session automatically.")
         return True
 
     # Pause.
@@ -338,8 +386,8 @@ def test_goal_creation() -> bool:
         return False
 
     xml = dump_ui()
-    # Look for add buttons.
-    add_labels = ["Add Goal", "New Goal", "+", "Create"]
+    # Look for add buttons (case-insensitive partial match).
+    add_labels = ["Add goal", "Add Goal", "New Goal", "+", "Create"]
     tapped = False
     for label in add_labels:
         if text_exists(xml, label):
@@ -394,8 +442,11 @@ def main() -> int:
         print("ERROR: rish (Shizuku) is not responding.")
         return 1
 
-    print("\n[Setup] Launching app and clearing logcat...")
+    print("\n[Setup] Clearing data, launching app, and clearing logcat...")
+    keep_screen_awake()
+    atexit.register(restore_screen_timeout)
     clear_logcat()
+    clear_app_data()
     launch_app(clear_task=True)
     if not check_crashes():
         print("ERROR: Crash on launch.")
