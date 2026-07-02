@@ -74,3 +74,11 @@ This file records objective verification evidence for the autonomous development
 | | Tracker start/pause/resume/stop on device | Manual/exploratory test | pending |
 | | Navigation across all tabs on device | Manual/exploratory test | pending |
 | | Haptics on device | Manual/exploratory test | pending |
+
+## Post-Phase D / ChromeOS Wait — Loop Continuation
+
+| Date | Claim | Evidence | Status |
+|------|-------|----------|--------|
+| 2026-07-02 | Network ADB connect support added | `pixel_dev_loop.sh` accepts `adb_host[:port]` and `ADB_HOST` | pass |
+| 2026-07-02 | Shizuku / wireless ADB pairing support added | `pixel_dev_loop.sh --pair <host:port> <code>` | pass |
+| 2026-07-02 | GitHub Actions CI pipeline added | `.github/workflows/ci.yml` runs test, lint, assembleDebug | pass |
