@@ -4,7 +4,12 @@ enum class EntityType {
     SESSION,
     GOAL,
     AI_PROMPT,
-    INSIGHT
+    INSIGHT,
+    PROJECT,
+    NOTE,
+    BLOCKER,
+    BUILD_EVENT,
+    OBJECTIVE
 }
 
 enum class MutationType {

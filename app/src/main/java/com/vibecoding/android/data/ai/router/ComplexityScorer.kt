@@ -33,6 +33,8 @@ class ComplexityScorer @Inject constructor() {
         // Request type modifiers.
         score += when (request.type) {
             RequestType.MORNING_BRIEF -> if (wordCount > 50) 10 else 0
+            RequestType.SESSION_REVIEW -> if (wordCount > 60) 10 else 0
+            RequestType.INSIGHT -> if (wordCount > 80) 15 else 0
             RequestType.PROOFREAD -> if (wordCount > 30) 15 else 5
             RequestType.QUESTION -> if (wordCount > 60) 20 else 0
             else -> 0
