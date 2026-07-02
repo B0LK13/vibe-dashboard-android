@@ -57,6 +57,15 @@ With a connected Android device or emulator:
 ./pixel_dev_loop.sh
 ```
 
+Over the network (e.g., ChromeOS Flex with ADB debugging enabled):
+
+```bash
+./pixel_dev_loop.sh 192.168.1.42
+./pixel_dev_loop.sh chromeos-flex.local:5555
+```
+
+You can also set `ADB_HOST` instead of passing an argument.
+
 ## Project Structure
 
 See `DEVELOPMENT_PLAN.md` for the original architecture overview.
