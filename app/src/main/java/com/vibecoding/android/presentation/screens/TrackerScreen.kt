@@ -21,9 +21,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,15 +53,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.vibecoding.android.domain.model.BlockerCategory
+import com.vibecoding.android.domain.model.BuildOutcome
+import com.vibecoding.android.domain.model.BuildType
 import com.vibecoding.android.domain.model.Mood
+import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.VibeType
+import com.vibecoding.android.domain.model.SessionReview
+import com.vibecoding.android.presentation.components.AddBlockerDialog
+import com.vibecoding.android.presentation.components.AddBuildEventDialog
+import com.vibecoding.android.presentation.components.AddProjectDialog
 import com.vibecoding.android.presentation.components.GlassCard
 import com.vibecoding.android.presentation.components.MoodTagBottomSheet
+import com.vibecoding.android.presentation.components.ProjectSelector
+import com.vibecoding.android.presentation.components.SessionReviewBottomSheet
 import com.vibecoding.android.presentation.components.VibeSelector
 import com.vibecoding.android.presentation.theme.ButtonShape
 import com.vibecoding.android.presentation.theme.VibeCodingTheme
 import com.vibecoding.android.presentation.theme.color
 import com.vibecoding.android.presentation.util.rememberHaptics
+import com.vibecoding.android.presentation.viewmodel.TrackerProjectState
 import com.vibecoding.android.presentation.viewmodel.TrackerUiState
 import com.vibecoding.android.presentation.viewmodel.VibeTrackerViewModel
 import java.time.Duration
@@ -69,29 +82,54 @@ fun TrackerScreen(
     viewModel: VibeTrackerViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val projectState by viewModel.projectState.collectAsState()
+    val pendingReview by viewModel.pendingReview.collectAsState()
 
     TrackerScreenContent(
         uiState = uiState,
+        projectState = projectState,
+        pendingReview = pendingReview,
         onStart = { vibe, mood -> viewModel.startSession(vibe, mood) },
         onTogglePause = { viewModel.togglePause() },
         onStop = { mood, tasks -> viewModel.stopSession(mood, tasks) },
-        onReset = { viewModel.reset() }
+        onReset = { viewModel.reset() },
+        onSelectProject = { viewModel.selectProject(it) },
+        onCreateProject = { name, desc, pkg -> viewModel.createProject(name, desc, pkg) },
+        onDismissProjectError = { viewModel.dismissProjectError() },
+        onLogBlocker = { category, minutes, description ->
+            viewModel.logBlocker(category, minutes, description)
+        },
+        onLogBuildEvent = { outcome, type, durationMs, notes ->
+            viewModel.logBuildEvent(outcome, type, durationMs, notes)
+        },
+        onDismissReview = { viewModel.dismissReview() }
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun TrackerScreenContent(
+internal fun TrackerScreenContent(
     uiState: TrackerUiState,
+    projectState: TrackerProjectState,
+    pendingReview: SessionReview? = null,
     onStart: (VibeType, Mood?) -> Unit,
     onTogglePause: () -> Unit,
     onStop: (Mood?, Int) -> Unit,
-    onReset: () -> Unit
+    onReset: () -> Unit,
+    onSelectProject: (Long?) -> Unit = {},
+    onCreateProject: (String, String, String) -> Unit = { _, _, _ -> },
+    onDismissProjectError: () -> Unit = {},
+    onLogBlocker: (BlockerCategory, Int, String) -> Unit = { _, _, _ -> },
+    onLogBuildEvent: (BuildOutcome, BuildType, Long, String) -> Unit = { _, _, _, _ -> },
+    onDismissReview: () -> Unit = {}
 ) {
     val haptics = rememberHaptics()
     var selectedVibe by remember { mutableStateOf(VibeType.DEEP_WORK) }
     var showPreSessionSheet by remember { mutableStateOf(false) }
     var showPostSessionSheet by remember { mutableStateOf(false) }
+    var showAddProjectDialog by remember { mutableStateOf(false) }
+    var showBlockerDialog by remember { mutableStateOf(false) }
+    var showBuildEventDialog by remember { mutableStateOf(false) }
     var completedTasks by remember { mutableIntStateOf(0) }
 
     Column(
@@ -115,8 +153,23 @@ private fun TrackerScreenContent(
             modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
         )
 
+        projectState.errorMessage?.let { message ->
+            LaunchedEffect(message) {
+                // In a real implementation you'd show a Snackbar here.
+                onDismissProjectError()
+            }
+        }
+
         when (uiState) {
             is TrackerUiState.Idle -> {
+                ProjectSelector(
+                    projects = projectState.projects,
+                    selectedProjectId = projectState.selectedProjectId,
+                    onProjectSelected = onSelectProject,
+                    onCreateProjectClick = { showAddProjectDialog = true },
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
                 VibeSelector(
                     selectedVibe = selectedVibe,
                     onVibeSelected = { selectedVibe = it },
@@ -166,9 +219,48 @@ private fun TrackerScreenContent(
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = {
+                        haptics.lightClick()
+                        showBuildEventDialog = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = ButtonShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Build,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(
+                        text = "Log Build Outcome",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
             }
 
             is TrackerUiState.Active -> {
+                uiState.session.projectId?.let { projectId ->
+                    val project = projectState.projects.find { it.id == projectId }
+                    project?.let {
+                        Text(
+                            text = it.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+
                 BreathingTimer(
                     vibeColor = uiState.session.vibeType.color,
                     isPaused = uiState.isPaused,
@@ -228,10 +320,42 @@ private fun TrackerScreenContent(
                             modifier = Modifier.size(28.dp)
                         )
                     }
+
+                    IconButton(
+                        onClick = {
+                            haptics.lightClick()
+                            showBlockerDialog = true
+                        },
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.tertiaryContainer),
+                        colors = IconButtonDefaults.iconButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = "Log blocker",
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
                 }
             }
 
             is TrackerUiState.Finished -> {
+                uiState.session.projectId?.let { projectId ->
+                    val project = projectState.projects.find { it.id == projectId }
+                    project?.let {
+                        Text(
+                            text = it.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+
                 GlassCard(glowColor = uiState.session.vibeType.color) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
@@ -297,6 +421,43 @@ private fun TrackerScreenContent(
                 haptics.success()
                 onStop(mood, completedTasks)
             }
+        )
+    }
+
+    if (showAddProjectDialog) {
+        AddProjectDialog(
+            onDismiss = { showAddProjectDialog = false },
+            onConfirm = { name, description, packageName ->
+                showAddProjectDialog = false
+                onCreateProject(name, description, packageName)
+            }
+        )
+    }
+
+    if (showBlockerDialog) {
+        AddBlockerDialog(
+            onDismiss = { showBlockerDialog = false },
+            onConfirm = { category, minutes, description ->
+                showBlockerDialog = false
+                onLogBlocker(category, minutes, description)
+            }
+        )
+    }
+
+    if (showBuildEventDialog) {
+        AddBuildEventDialog(
+            onDismiss = { showBuildEventDialog = false },
+            onConfirm = { outcome, type, durationMs, notes ->
+                showBuildEventDialog = false
+                onLogBuildEvent(outcome, type, durationMs, notes)
+            }
+        )
+    }
+
+    pendingReview?.let { review ->
+        SessionReviewBottomSheet(
+            review = review,
+            onDismiss = onDismissReview
         )
     }
 }
@@ -376,6 +537,7 @@ private fun TrackerScreenIdlePreview() {
     VibeCodingTheme {
         TrackerScreenContent(
             uiState = TrackerUiState.Idle,
+            projectState = TrackerProjectState(isLoading = false),
             onStart = { _, _ -> },
             onTogglePause = {},
             onStop = { _, _ -> },
@@ -392,9 +554,17 @@ private fun TrackerScreenActivePreview() {
             uiState = TrackerUiState.Active(
                 session = com.vibecoding.android.domain.model.Session(
                     vibeType = VibeType.AI_PROMPTING,
-                    startedAt = java.time.Instant.now()
+                    startedAt = java.time.Instant.now(),
+                    projectId = 1L
                 ),
                 elapsed = java.time.Duration.ofMinutes(12).plusSeconds(34)
+            ),
+            projectState = TrackerProjectState(
+                isLoading = false,
+                projects = listOf(
+                    Project(id = 1L, name = "Vibe Dashboard")
+                ),
+                selectedProjectId = 1L
             ),
             onStart = { _, _ -> },
             onTogglePause = {},

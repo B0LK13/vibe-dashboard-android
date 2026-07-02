@@ -20,6 +20,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +50,8 @@ sealed class BottomNavItem(
 ) {
     data object Tracker : BottomNavItem(Screen.Tracker.route, "Tracker", Icons.Default.Timer)
     data object Journal : BottomNavItem(Screen.Journal.route, "Journal", Icons.Default.Book)
+    data object Vault : BottomNavItem(Screen.Vault.route, "Vault", Icons.Default.Folder)
+    data object Objectives : BottomNavItem(Screen.Objectives.route, "Objectives", Icons.Default.TaskAlt)
     data object Dashboard : BottomNavItem(Screen.Dashboard.route, "Stats", Icons.Default.BarChart)
     data object Goals : BottomNavItem(Screen.Goals.route, "Goals", Icons.Default.Flag)
 }
@@ -55,6 +59,8 @@ sealed class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem.Tracker,
     BottomNavItem.Journal,
+    BottomNavItem.Vault,
+    BottomNavItem.Objectives,
     BottomNavItem.Dashboard,
     BottomNavItem.Goals
 )

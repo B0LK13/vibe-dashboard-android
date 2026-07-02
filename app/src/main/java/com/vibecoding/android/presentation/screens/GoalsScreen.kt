@@ -77,7 +77,7 @@ fun GoalsScreen(
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun GoalsScreenContent(
+internal fun GoalsScreenContent(
     uiState: GoalsUiState,
     onCreateGoal: (GoalPeriod, Long, VibeType?) -> Unit = { _, _, _ -> },
     onDeleteGoal: (GoalProgress) -> Unit = {}

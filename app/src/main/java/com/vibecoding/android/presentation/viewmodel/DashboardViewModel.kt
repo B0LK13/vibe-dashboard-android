@@ -5,18 +5,33 @@ import androidx.lifecycle.viewModelScope
 import com.vibecoding.android.data.ai.router.Tier
 import com.vibecoding.android.domain.model.Insight
 import com.vibecoding.android.domain.model.Mood
+import com.vibecoding.android.domain.model.Project
 import com.vibecoding.android.domain.model.Session
 import com.vibecoding.android.domain.model.VibeType
+import com.vibecoding.android.domain.model.WeeklyTrend
 import com.vibecoding.android.domain.repository.InsightRepository
+import com.vibecoding.android.domain.repository.ProjectRepository
 import com.vibecoding.android.domain.repository.SessionRepository
+import com.vibecoding.android.domain.usecase.BlockerAnalytics
+import com.vibecoding.android.domain.usecase.BlockerAnalyticsUseCase
+import com.vibecoding.android.domain.usecase.BuildHealthSummary
+import com.vibecoding.android.domain.usecase.ExportDataUseCase
+import com.vibecoding.android.domain.usecase.ExportResult
 import com.vibecoding.android.domain.usecase.GenerateMorningBriefUseCase
+import com.vibecoding.android.domain.usecase.GetProjectObjectiveSummaryUseCase
+import com.vibecoding.android.domain.usecase.GetWeeklyTrendsUseCase
+import com.vibecoding.android.domain.usecase.MarkMorningBriefShownUseCase
+import com.vibecoding.android.domain.usecase.ObjectiveSummary
+import com.vibecoding.android.domain.usecase.ProjectHealthUseCase
 import com.vibecoding.android.domain.usecase.RegenerateInsightsUseCase
+import com.vibecoding.android.domain.usecase.ShouldShowMorningBriefUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -65,29 +80,87 @@ data class DashboardUiState(
         bestVibe = null,
         bestDay = null
     ),
+    val weeklyTrends: List<WeeklyTrend> = emptyList(),
     val insights: List<Insight> = emptyList(),
     val unreadInsightsCount: Int = 0,
     val morningBrief: MorningBriefState = MorningBriefState(),
+    val blockerAnalytics: BlockerAnalytics = BlockerAnalytics(
+        totalBlockers = 0,
+        totalTimeLostMinutes = 0,
+        topCategory = null,
+        topCategoryTimeLostMinutes = 0,
+        causes = emptyList()
+    ),
+    val buildHealthSummary: BuildHealthSummary = BuildHealthSummary(
+        overallScore = 100,
+        projectHealth = emptyList(),
+        totalBuilds = 0,
+        failedBuilds = 0
+    ),
+    val objectiveSummary: ObjectiveSummary = ObjectiveSummary(
+        total = 0,
+        byStatus = emptyMap(),
+        completionPercentage = 0f
+    ),
     val errorMessage: String? = null
 )
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val sessionRepository: SessionRepository,
+    private val projectRepository: ProjectRepository,
     private val insightRepository: InsightRepository,
     private val regenerateInsightsUseCase: RegenerateInsightsUseCase,
-    private val generateMorningBriefUseCase: GenerateMorningBriefUseCase
+    private val generateMorningBriefUseCase: GenerateMorningBriefUseCase,
+    private val blockerAnalyticsUseCase: BlockerAnalyticsUseCase,
+    private val projectHealthUseCase: ProjectHealthUseCase,
+    private val shouldShowMorningBriefUseCase: ShouldShowMorningBriefUseCase,
+    private val markMorningBriefShownUseCase: MarkMorningBriefShownUseCase,
+    private val exportDataUseCase: ExportDataUseCase,
+    private val getProjectObjectiveSummaryUseCase: GetProjectObjectiveSummaryUseCase,
+    private val getWeeklyTrendsUseCase: GetWeeklyTrendsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    private val _showMorningBrief = MutableStateFlow(false)
+    val showMorningBrief: StateFlow<Boolean> = _showMorningBrief.asStateFlow()
+
+    private val _shareExportUri = MutableStateFlow<String?>(null)
+    val shareExportUri: StateFlow<String?> = _shareExportUri.asStateFlow()
+
     init {
+        val buildHealthFlow = projectRepository.getActiveProjectsStream()
+            .flatMapLatest { projects -> projectHealthUseCase(projects) }
+
         combine(
             sessionRepository.getAllSessionsStream(),
-            insightRepository.getUnreadCountStream()
-        ) { sessions, unreadCount ->
-            runCatching { refreshDashboard(sessions, unreadCount) }
+            projectRepository.getActiveProjectsStream(),
+            insightRepository.getUnreadCountStream(),
+            blockerAnalyticsUseCase(),
+            buildHealthFlow,
+            getProjectObjectiveSummaryUseCase()
+        ) { values ->
+            val sessions = values[0] as List<Session>
+            val projects = values[1] as List<Project>
+            val unreadCount = values[2] as Int
+            val blockerAnalytics = values[3] as BlockerAnalytics
+            val buildHealth = values[4] as BuildHealthSummary
+            val objectiveSummary = values[5] as ObjectiveSummary
+            val weeklyTrends = getWeeklyTrendsUseCase(sessions)
+            runCatching {
+                refreshDashboard(
+                    sessions,
+                    projects,
+                    unreadCount,
+                    blockerAnalytics,
+                    buildHealth,
+                    objectiveSummary,
+                    weeklyTrends
+                )
+            }
                 .getOrElse { error ->
                     DashboardUiState(
                         isLoading = false,
@@ -125,6 +198,32 @@ class DashboardViewModel @Inject constructor(
                 tierUsed = brief.tierUsed
             )
         )
+        if (shouldShowMorningBriefUseCase()) {
+            _showMorningBrief.value = true
+        }
+    }
+
+    fun dismissMorningBrief() {
+        viewModelScope.launch {
+            runCatching { markMorningBriefShownUseCase() }
+            _showMorningBrief.value = false
+        }
+    }
+
+    fun exportData() {
+        viewModelScope.launch {
+            runCatching {
+                _shareExportUri.value = exportDataUseCase().uri
+            }.onFailure { error ->
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = error.message ?: "Could not export data"
+                )
+            }
+        }
+    }
+
+    fun consumeShareExportUri() {
+        _shareExportUri.value = null
     }
 
     fun markInsightAsRead(insight: Insight) {
@@ -150,7 +249,12 @@ class DashboardViewModel @Inject constructor(
 
     private suspend fun refreshDashboard(
         sessions: List<Session>,
-        unreadCount: Int
+        projects: List<Project>,
+        unreadCount: Int,
+        blockerAnalytics: BlockerAnalytics,
+        buildHealthSummary: BuildHealthSummary,
+        objectiveSummary: ObjectiveSummary,
+        weeklyTrends: List<WeeklyTrend> = emptyList()
     ): DashboardUiState {
         val endedSessions = sessions.filter { it.endedAt != null }
         val heatmap = computeHeatmap(endedSessions)
@@ -163,8 +267,12 @@ class DashboardViewModel @Inject constructor(
             heatmapData = heatmap,
             vibeMoodData = vibeMood,
             productivitySummary = summary,
+            weeklyTrends = weeklyTrends,
             insights = insights,
-            unreadInsightsCount = unreadCount
+            unreadInsightsCount = unreadCount,
+            blockerAnalytics = blockerAnalytics,
+            buildHealthSummary = buildHealthSummary,
+            objectiveSummary = objectiveSummary
         )
     }
 
