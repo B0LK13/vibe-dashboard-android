@@ -502,7 +502,7 @@ git commit -m "feat(telemetry): add TelemetryRepository and DI binding"
 - Consumes: `TelemetryRepository`.
 - Produces: `LogTelemetryEventUseCase.invoke(event)` that deduplicates and persists events.
 
-- [ ] **Step 1: Write the use case**
+- [x] **Step 1: Write the use case**
 
 ```kotlin
 package com.vibecoding.android.domain.usecase
@@ -532,7 +532,7 @@ class LogTelemetryEventUseCase @Inject constructor(
 }
 ```
 
-- [ ] **Step 2: Write the test**
+- [x] **Step 2: Write the test**
 
 ```kotlin
 package com.vibecoding.android.domain.usecase
@@ -609,7 +609,7 @@ class LogTelemetryEventUseCaseTest {
 }
 ```
 
-- [ ] **Step 3: Run tests and commit**
+- [x] **Step 3: Run tests and commit**
 
 ```bash
 ./gradlew :app:test --tests "com.vibecoding.android.domain.usecase.LogTelemetryEventUseCaseTest"
