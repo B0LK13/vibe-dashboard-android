@@ -1,70 +1,73 @@
-# Vibe Coding (Android)
+# Vibe Dashboard Android
 
-A native Android app for AI-assisted, flow-state programming tracking.
+A privacy-first, offline Android companion for developers who use AI coding assistants. Track your flow-state sessions, understand your productivity patterns, manage goals, and keep a personal knowledge vault — all on your device.
 
-## Completed Phases
+## Features
 
-### Phase 1 — Project Setup & Architecture
-- Gradle Kotlin DSL project scaffold with wrapper.
-- Hilt, Room, Navigation Compose, Vico charts, Coroutines + Flow.
-- Clean Architecture with MVVM-ready structure.
-- Domain models: `Session`, `VibeType`, `Mood`, `AiPrompt`, `ProductivityScore`, `Insight`, `Goal`, `Streak`.
-- Room database, DAOs, entity mappers, repository interfaces + implementations.
-- DI modules and base use cases.
+- **Vibe Tracker** — start, pause, resume, and stop coding sessions with mood tagging.
+- **Lifecycle-Safe Timer** — monotonic clock isolates sessions from process death, sleep, timezone changes, and wall-clock jumps.
+- **Projects & Objectives** — associate sessions with projects and objectives.
+- **Blockers & Build Events** — log interruptions and build outcomes.
+- **Dashboard** — 90-day heatmap, vibe/mood charts, productivity summaries, and AI-generated insights.
+- **Goals & Streaks** — daily/weekly/custom goals with streaks and achievements.
+- **Morning Brief** — optional daily focus summary.
+- **Knowledge Vault** — save ADRs, notes, and AI prompts with search and tagging.
+- **Export** — back up your data to local device storage.
+- **Home-Screen Widget** — glanceable focus snapshot.
+- **Cyber-Zen OLED Theme** — true-black backgrounds, neon accents, glassmorphism, and haptics.
 
-### Phase 2 — Core UI & Theming
-- Full "Cyber-Zen" Material 3 theme: OLED true-black background, neon purple/blue/mint accents.
-- Custom typography and rounded shapes (16dp–24dp).
-- Glassmorphism shared components: `GlassCard`, `GlowSurface`, `VibeChip`.
-- Animated bottom navigation bar wired to `MainActivity`.
-- Placeholder screens for Tracker / Journal / Dashboard / Goals with previews.
+## Tech Stack
 
-### Phase 3 — The Vibe Tracker
-- `VibeTrackerViewModel` with timer, pause/resume, stop, and active-session restoration.
-- `TrackerScreen` with animated breathing ring, elapsed time, vibe selector, pause/stop controls.
-- `MoodTagBottomSheet` for pre/post-session mood tagging.
-- Start/pause/stop flow wired to `TrackSessionUseCase` and `SessionRepository`.
+- Kotlin + Jetpack Compose (Material 3)
+- Hilt for dependency injection
+- Room (SQLite) for local persistence
+- DataStore for preferences
+- Kotlin Coroutines + Flow
+- Vico for charts
+- ML Kit GenAI Prompt API for on-device insights
+- WorkManager for scheduled tasks
+- Glance for home-screen widget
 
-### Phase 4 — Data Layer Polish
-- Room schema export (`app/schemas/`) and migration `1 → 2` for the new `insights` table.
-- `InsightRepository` + `InsightDao` + `InsightEntity`; insights persisted to Room.
-- `SeedDataUseCase` plants default daily/weekly goals and sample AI prompts on first launch.
-- `ValidateSessionsUseCase` detects orphaned active sessions, negative durations, and future sessions; includes a `repair()` routine.
-- `RegenerateInsightsUseCase` for one-shot insights generation from session history.
-
-### Phase 5 — Advanced Statistics & Charts
-- `DashboardViewModel` aggregates heatmap, vibe/mood, and productivity data from sessions.
-- `ActivityHeatmap` — GitHub-style 90-day contribution heatmap.
-- `VibeMoodChart` — horizontal bar chart showing total minutes per vibe.
-- `ProductivityCard` / `ProductivitySummaryRow` — sessions, total time, and average score cards.
-- `InsightCard` and insights section on the dashboard.
-- Dashboard screen wired to repositories and `RegenerateInsightsUseCase`.
-
-### Phase 6 — Goals, Streaks & Polish
-- `GoalsViewModel` calculates goal progress, streak counters, and a gamified achievement list.
-- `GoalsScreen` with `StreakCard`, `FlameBadge`, `GoalProgressCard`, `AchievementCard`, and an add-goal bottom sheet (`AddGoalDialog`).
-- `Haptics` utility wraps platform `Vibrator` feedback; wired to bottom navigation, tracker controls, vibe selection, goal creation, and goal deletion.
-- Micro-interactions: animated metric values, pulsing streak flame, animated goal/achievement list placement, and smooth `LazyColumn` scrolling.
-
-## Build Verification
-
-On this ARM64 host, the debug APK builds successfully after configuring the Android SDK's `aapt2` to run under `qemu-x86_64` (the bundled build-tools are x86_64 binaries). The build override is set in `gradle.properties`:
-
-```properties
-android.aapt2FromMavenOverride=/root/Android/Sdk/build-tools/35.0.0/aapt2
-```
-
-Commands:
+## Build & Test
 
 ```bash
-./gradlew assembleDebug   # ✅ builds app-debug.apk
-./gradlew test            # ✅ unit tests pass
+./gradlew test            # unit tests
+./gradlew lint            # lint
+./gradlew assembleDebug   # debug APK
+./gradlew assembleRelease # signed release APK
 ```
 
-## Quick Start
+For a full automated verification pipeline:
 
-1. Open `vibe-dashboard-android/` in Android Studio Ladybug or newer.
-2. Sync Gradle.
-3. Run `./gradlew assembleDebug` to build.
-4. Run `./gradlew test` for unit tests.
-5. Install `app/build/outputs/apk/debug/app-debug.apk` on a device or emulator.
+```bash
+./auto_verify.sh
+```
+
+## Install
+
+1. Build or download `app/build/outputs/apk/release/app-release.apk`.
+2. Enable "Install unknown apps" for your file manager/browser.
+3. Install and launch Vibe Dashboard.
+
+## Physical Device QA
+
+With a connected Android device or emulator:
+
+```bash
+./pixel_dev_loop.sh
+```
+
+## Project Structure
+
+See `DEVELOPMENT_PLAN.md` for the original architecture overview.
+
+## Release Notes
+
+See `RELEASE_NOTES.md`.
+
+## Privacy
+
+- No telemetry or analytics by default.
+- No network calls required for core features.
+- All session/goal/insight data stays in the app-private Room database.
+- Export is user-initiated.
