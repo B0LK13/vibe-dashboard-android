@@ -528,7 +528,7 @@ private fun formatDuration(duration: Duration): String {
     val hours = totalSeconds / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
-    return String.format("%02d:%02d:%02d", hours, minutes, seconds)
+    return String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds)
 }
 
 @Preview

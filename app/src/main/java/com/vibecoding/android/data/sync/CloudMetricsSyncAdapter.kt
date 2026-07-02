@@ -106,7 +106,7 @@ class CloudMetricsSyncAdapter @Inject constructor(private val transport: CloudTr
             append("\"schema\":\"vibe-metrics-v1\",")
             append("\"sessionCount\":").append(sessionCount).append(',')
             append("\"totalFocusMinutes\":").append(totalFocusMinutes).append(',')
-            append("\"averageScore\":").append(String.format("%.1f", averageScore)).append(',')
+            append("\"averageScore\":").append(String.format(java.util.Locale.ROOT, "%.1f", averageScore)).append(',')
             append("\"totalCompletedTasks\":").append(totalCompletedTasks)
             append('}')
         }
