@@ -1,5 +1,6 @@
 package com.vibecoding.android.domain.model
 
+import android.os.SystemClock
 import java.time.Instant
 import java.time.Duration
 
@@ -16,10 +17,26 @@ data class Session(
     val tags: List<String> = emptyList(),
     val notes: String = "",
     val taskCompletionCount: Int = 0,
-    val productivityScore: ProductivityScore? = null
+    val productivityScore: ProductivityScore? = null,
+    val projectId: Long? = null,
+    val startedAtMonotonicMs: Long = 0L,
+    val lastResumeAtMonotonicMs: Long = 0L,
+    val elapsedBeforePauseMs: Long = 0L,
+    val isPaused: Boolean = false
 ) {
     val duration: Duration
-        get() = endedAt?.let { Duration.between(startedAt, it) } ?: Duration.between(startedAt, Instant.now())
+        get() {
+            if (endedAt != null) {
+                return Duration.between(startedAt, endedAt)
+            }
+            val monotonicBase = startedAtMonotonicMs.coerceAtLeast(0L)
+            if (monotonicBase > 0L && lastResumeAtMonotonicMs > 0L) {
+                val nowMonotonic = SystemClock.elapsedRealtime()
+                val running = if (isPaused) 0L else (nowMonotonic - lastResumeAtMonotonicMs).coerceAtLeast(0L)
+                return Duration.ofMillis(elapsedBeforePauseMs.coerceAtLeast(0L) + running)
+            }
+            return Duration.between(startedAt, Instant.now())
+        }
 
     val isActive: Boolean
         get() = endedAt == null

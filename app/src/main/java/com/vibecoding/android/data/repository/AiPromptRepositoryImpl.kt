@@ -74,4 +74,16 @@ class AiPromptRepositoryImpl @Inject constructor(
     override suspend fun searchPrompts(query: String): List<AiPrompt> {
         return aiPromptDao.search(query).map { it.toDomain() }
     }
+
+    override fun getTopRatedPromptsStream(limit: Int): Flow<List<AiPrompt>> {
+        return aiPromptDao.getTopRatedStream(limit).map { list -> list.map { it.toDomain() } }
+    }
+
+    override fun getMostUsedPromptsStream(limit: Int): Flow<List<AiPrompt>> {
+        return aiPromptDao.getMostUsedStream(limit).map { list -> list.map { it.toDomain() } }
+    }
+
+    override suspend fun incrementUsesCount(id: Long) {
+        aiPromptDao.incrementUsesCount(id)
+    }
 }

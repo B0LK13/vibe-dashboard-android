@@ -20,5 +20,10 @@ data class SessionEntity(
     val focusWeight: Float? = null,
     val durationWeight: Float? = null,
     val completionWeight: Float? = null,
-    val moodBonus: Float? = null
+    val moodBonus: Float? = null,
+    val projectId: Long? = null,
+    val startedAtMonotonicMs: Long = 0L,
+    val lastResumeAtMonotonicMs: Long = 0L,
+    val elapsedBeforePauseMs: Long = 0L,
+    val isPaused: Boolean = false
 )

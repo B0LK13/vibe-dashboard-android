@@ -3,9 +3,14 @@ package com.vibecoding.android.di
 import android.content.Context
 import com.vibecoding.android.data.local.VibeDatabase
 import com.vibecoding.android.data.local.dao.AiPromptDao
+import com.vibecoding.android.data.local.dao.BlockerDao
+import com.vibecoding.android.data.local.dao.BuildEventDao
 import com.vibecoding.android.data.local.dao.GoalDao
 import com.vibecoding.android.data.local.dao.InsightDao
+import com.vibecoding.android.data.local.dao.NoteDao
+import com.vibecoding.android.data.local.dao.ObjectiveDao
 import com.vibecoding.android.data.local.dao.PendingMutationDao
+import com.vibecoding.android.data.local.dao.ProjectDao
 import com.vibecoding.android.data.local.dao.RouterAnalyticsDao
 import com.vibecoding.android.data.local.dao.SessionDao
 import dagger.Module
@@ -38,10 +43,25 @@ object DatabaseModule {
     fun provideInsightDao(database: VibeDatabase): InsightDao = database.insightDao()
 
     @Provides
+    fun provideNoteDao(database: VibeDatabase): NoteDao = database.noteDao()
+
+    @Provides
+    fun provideObjectiveDao(database: VibeDatabase): ObjectiveDao = database.objectiveDao()
+
+    @Provides
+    fun provideBlockerDao(database: VibeDatabase): BlockerDao = database.blockerDao()
+
+    @Provides
+    fun provideBuildEventDao(database: VibeDatabase): BuildEventDao = database.buildEventDao()
+
+    @Provides
     fun providePendingMutationDao(database: VibeDatabase): PendingMutationDao =
         database.pendingMutationDao()
 
     @Provides
     fun provideRouterAnalyticsDao(database: VibeDatabase): RouterAnalyticsDao =
         database.routerAnalyticsDao()
+
+    @Provides
+    fun provideProjectDao(database: VibeDatabase): ProjectDao = database.projectDao()
 }

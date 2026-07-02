@@ -10,7 +10,7 @@ import com.vibecoding.android.domain.model.Insight
 import com.vibecoding.android.domain.model.Session
 import com.vibecoding.android.domain.repository.InsightRepository
 import com.vibecoding.android.domain.repository.PendingMutationRepository
-import com.vibecoding.android.domain.usecase.GenerateInsightsUseCase
+import com.vibecoding.android.domain.usecase.GenerateAiInsightsUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
@@ -20,7 +20,7 @@ import javax.inject.Singleton
 @Singleton
 class InsightRepositoryImpl @Inject constructor(
     private val insightDao: InsightDao,
-    private val generateInsightsUseCase: GenerateInsightsUseCase,
+    private val generateAiInsightsUseCase: GenerateAiInsightsUseCase,
     private val pendingMutationRepository: PendingMutationRepository,
     private val offlineSyncScheduler: OfflineSyncScheduler
 ) : InsightRepository {
@@ -91,7 +91,7 @@ class InsightRepositoryImpl @Inject constructor(
     }
 
     override suspend fun regenerateInsightsFromSessions(sessions: List<Session>): List<Insight> {
-        val newInsights = generateInsightsUseCase.generate(sessions)
+        val newInsights = generateAiInsightsUseCase(sessions)
         if (newInsights.isNotEmpty()) {
             saveInsights(newInsights)
         }

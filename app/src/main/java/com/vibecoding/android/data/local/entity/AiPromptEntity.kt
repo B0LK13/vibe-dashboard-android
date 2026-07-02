@@ -28,5 +28,7 @@ data class AiPromptEntity(
     val outcome: String = "",
     val createdAt: Instant = Instant.now(),
     val isFavorite: Boolean = false,
-    val tags: String = "" // comma-separated
+    val tags: String = "", // comma-separated
+    val rating: Int = 0,
+    val usesCount: Int = 0
 )

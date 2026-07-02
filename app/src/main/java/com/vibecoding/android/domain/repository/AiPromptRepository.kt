@@ -12,4 +12,7 @@ interface AiPromptRepository {
     fun getPromptsBySessionStream(sessionId: Long): Flow<List<AiPrompt>>
     fun getFavoritePromptsStream(): Flow<List<AiPrompt>>
     suspend fun searchPrompts(query: String): List<AiPrompt>
+    fun getTopRatedPromptsStream(limit: Int): Flow<List<AiPrompt>>
+    fun getMostUsedPromptsStream(limit: Int): Flow<List<AiPrompt>>
+    suspend fun incrementUsesCount(id: Long)
 }

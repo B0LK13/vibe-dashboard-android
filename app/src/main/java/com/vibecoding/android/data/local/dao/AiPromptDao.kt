@@ -34,4 +34,13 @@ interface AiPromptDao {
 
     @Query("SELECT * FROM ai_prompts WHERE title LIKE '%' || :query || '%' OR promptText LIKE '%' || :query || '%' ORDER BY createdAt DESC")
     suspend fun search(query: String): List<AiPromptEntity>
+
+    @Query("SELECT * FROM ai_prompts WHERE rating > 0 ORDER BY rating DESC, usesCount DESC LIMIT :limit")
+    fun getTopRatedStream(limit: Int): Flow<List<AiPromptEntity>>
+
+    @Query("SELECT * FROM ai_prompts ORDER BY usesCount DESC, rating DESC LIMIT :limit")
+    fun getMostUsedStream(limit: Int): Flow<List<AiPromptEntity>>
+
+    @Query("UPDATE ai_prompts SET usesCount = usesCount + 1 WHERE id = :id")
+    suspend fun incrementUsesCount(id: Long)
 }
