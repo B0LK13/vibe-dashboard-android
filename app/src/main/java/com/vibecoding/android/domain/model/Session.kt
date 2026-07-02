@@ -22,11 +22,20 @@ data class Session(
     val startedAtMonotonicMs: Long = 0L,
     val lastResumeAtMonotonicMs: Long = 0L,
     val elapsedBeforePauseMs: Long = 0L,
-    val isPaused: Boolean = false
+    val isPaused: Boolean = false,
+    /**
+     * Duration calculated from the monotonic clock when the session ended.
+     * Non-zero values take precedence over wall-clock duration for ended sessions.
+     * This field is not persisted directly; active sessions compute duration live.
+     */
+    val durationMs: Long = 0L
 ) {
     val duration: Duration
         get() {
             if (endedAt != null) {
+                if (durationMs > 0L) {
+                    return Duration.ofMillis(durationMs)
+                }
                 return Duration.between(startedAt, endedAt)
             }
             val monotonicBase = startedAtMonotonicMs.coerceAtLeast(0L)

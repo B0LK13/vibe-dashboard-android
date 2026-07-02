@@ -62,7 +62,8 @@ class TrackSessionUseCase @Inject constructor(
             endedAt = endedAt,
             postSessionMood = postSessionMood,
             taskCompletionCount = completedTasks,
-            productivityScore = score
+            productivityScore = score,
+            durationMs = durationMs.coerceAtLeast(0L)
         )
         sessionRepository.updateSession(updated)
         return updated
