@@ -14,16 +14,90 @@ RELEASE_APK="app/build/outputs/apk/release/app-release.apk"
 LOGCAT_FILE="/tmp/vibe_dashboard_smoke_test.log"
 MAX_RETRIES=7
 
+usage() {
+    echo "Usage: $0 [adb_host[:port]]"
+    echo
+    echo "Physical-device / emulator smoke-test loop for Vibe Dashboard Android."
+    echo
+    echo "Examples:"
+    echo "  $0                           # Use any USB-attached device or running emulator"
+    echo "  $0 192.168.1.42              # adb connect to a network Android device"
+    echo "  $0 chromeos-flex.local:5555  # adb connect to a ChromeOS Flex/Android subsystem"
+    echo
+    echo "You can also set ADB_HOST env var instead of passing an argument."
+}
+
+# Parse optional ADB host from argument or environment.
+ADB_HOST="${1:-${ADB_HOST:-}}"
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
 echo "=== Vibe Dashboard Android — Pixel Dev Loop ==="
 echo
 
 # Ensure a device is connected.
 echo "[1/6] Checking for connected device..."
-if ! adb devices | grep -q "^[0-9a-fA-F].*device$"; then
-    echo "ERROR: No Android device or emulator detected."
-    echo "Connect a Pixel/device or start an emulator and retry."
-    exit 1
+
+connect_network_device() {
+    local host="$1"
+    local connect_target="$host"
+
+    # Append default adb TCP port if not provided.
+    if [[ "$host" != *:* ]]; then
+        connect_target="${host}:5555"
+    fi
+
+    echo "  Network ADB host requested: $host (connecting to $connect_target)"
+    adb disconnect "$connect_target" >/dev/null 2>&1 || true
+
+    if ! adb connect "$connect_target"; then
+        echo "ERROR: adb connect to $connect_target failed."
+        echo "Make sure the target device has ADB over network enabled."
+        echo "On ChromeOS Flex: Settings > Developers > Linux development environment > Enable ADB debugging."
+        return 1
+    fi
+
+    # Allow a few seconds for the connection to settle.
+    local attempt=1
+    while [[ $attempt -le 10 ]]; do
+        if adb devices | grep -qE "^${connect_target//./\\.}.*device$"; then
+            echo "  Network device connected: $connect_target"
+            return 0
+        fi
+        echo "  Waiting for network device to come online... ($attempt/10)"
+        sleep 1
+        ((attempt++)) || true
+    done
+
+    echo "ERROR: Network device $connect_target did not come online."
+    adb disconnect "$connect_target" >/dev/null 2>&1 || true
+    return 1
+}
+
+if [[ -n "$ADB_HOST" ]]; then
+    connect_network_device "$ADB_HOST" || exit 1
+else
+    if ! adb devices | grep -qE "^[0-9a-fA-F].*device$|^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+:[0-9]+.*device$"; then
+        echo "ERROR: No Android device or emulator detected."
+        echo "Connect a Pixel/device, start an emulator, or pass an ADB network host."
+        usage
+        exit 1
+    fi
 fi
+
+# Cleanup: disconnect the network ADB host on exit if we connected it.
+cleanup() {
+    if [[ -n "$ADB_HOST" ]]; then
+        local disconnect_target="$ADB_HOST"
+        [[ "$ADB_HOST" == *:* ]] || disconnect_target="${ADB_HOST}:5555"
+        echo "  Disconnecting network ADB host $disconnect_target..."
+        adb disconnect "$disconnect_target" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
 
 echo "[2/6] Building debug APK..."
 ./gradlew assembleDebug --no-daemon
